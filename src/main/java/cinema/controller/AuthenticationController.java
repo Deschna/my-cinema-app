@@ -14,8 +14,10 @@ import javax.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,6 +43,15 @@ public class AuthenticationController {
     public UserResponseDto register(@RequestBody @Valid UserRegistrationRequestDto requestDto) {
         User user = authService.register(requestDto.getEmail(), requestDto.getPassword());
         return userDtoResponseMapper.mapToDto(user);
+    }
+
+    @GetMapping("/csrf")
+    @Operation(summary = "Get a CSRF token")
+    // Empty requirements remove Swagger's global authentication requirement for token retrieval.
+    @SecurityRequirements
+    public CsrfToken csrf(@RequestAttribute("_csrf") CsrfToken csrfToken) {
+        // The token loads on first access and is returned in masked form.
+        return csrfToken;
     }
 
     @GetMapping("/me")

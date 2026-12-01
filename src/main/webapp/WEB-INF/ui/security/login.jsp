@@ -18,6 +18,7 @@
             You have been signed out.
         </p>
         <form method="post" action="${pageContext.request.contextPath}/login">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
             <label for="username">Email</label>
             <input id="username" name="username" type="email" autocomplete="username" required autofocus>
             <label for="password">Password</label>

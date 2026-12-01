@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -27,6 +27,11 @@ public class SecurityConfig {
     // Spring Security uses the existing UserDetailsService and PasswordEncoder beans.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // Mask tokens shown to clients to protect them in compressed responses.
+        XorCsrfTokenRequestAttributeHandler csrfRequestHandler =
+                new XorCsrfTokenRequestAttributeHandler();
+        // Spring Security 5.8 otherwise loads the token on every request to learn this name.
+        csrfRequestHandler.setCsrfRequestAttributeName("_csrf");
         // Use explicit Ant matchers because MVC is configured in a separate child context.
         http.authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
@@ -34,11 +39,13 @@ public class SecurityConfig {
                                 antMatcher(HttpMethod.GET, "/swagger-ui/**"),
                                 antMatcher(HttpMethod.GET, "/v3/api-docs/**"),
                                 antMatcher(HttpMethod.GET, "/ui/css/**"),
+                                antMatcher(HttpMethod.GET, "/csrf"),
                                 antMatcher(HttpMethod.GET, "/logout"),
                                 antMatcher(HttpMethod.HEAD, "/swagger-ui.html"),
                                 antMatcher(HttpMethod.HEAD, "/swagger-ui/**"),
                                 antMatcher(HttpMethod.HEAD, "/v3/api-docs/**"),
                                 antMatcher(HttpMethod.HEAD, "/ui/css/**"),
+                                antMatcher(HttpMethod.HEAD, "/csrf"),
                                 antMatcher(HttpMethod.HEAD, "/logout")).permitAll()
                         .requestMatchers(antMatcher(HttpMethod.POST, "/register")).permitAll()
                         .requestMatchers(
@@ -96,7 +103,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.authenticationEntryPoint(authenticationEntryPoint))
                 .exceptionHandling(exceptions -> exceptions
                         .accessDeniedHandler(accessDeniedHandler))
-                .csrf(AbstractHttpConfigurer::disable);
+                .csrf(csrf -> csrf.csrfTokenRequestHandler(csrfRequestHandler));
         return http.build();
     }
 }

@@ -354,6 +354,20 @@ body {
     margin-top: 12px;
 }
 
+/* Swagger renders the scheme type as bare text beside the name in the code element. */
+.swagger-ui .auth-container div:has(> div > label:is([for="auth-basic-username"], [for="api_key_value"])) > h4 {
+    font-size: 0;
+}
+
+.swagger-ui .auth-container div:has(> div > label:is([for="auth-basic-username"], [for="api_key_value"])) > h4 > code {
+    font-size: 1.125rem;
+}
+
+/* The CSRF description shows the header on one line. Hide Swagger's metadata rows. */
+.swagger-ui .auth-container div:has(> p > code:only-child):has(~ div > label[for="api_key_value"]) {
+    display: none;
+}
+
 .swagger-ui .dialog-ux .backdrop-ux {
     background-color: rgba(0, 0, 0, 0.8);
 }
