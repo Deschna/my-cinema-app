@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springdoc.core.SpringDocConfigProperties;
 import org.springdoc.core.SpringDocConfiguration;
 import org.springdoc.core.SpringDocUIConfiguration;
@@ -35,6 +36,10 @@ import org.springframework.context.annotation.Import;
         SwaggerConfig.class, SwaggerUiOAuthProperties.class})
 public class OpenApiConfig {
     private static final String BASIC_AUTH_SCHEME = "basicAuth";
+    private static final String CSRF_TOKEN_SCHEME = "csrfToken";
+    private static final Set<PathItem.HttpMethod> CSRF_METHODS = Set.of(
+            PathItem.HttpMethod.POST, PathItem.HttpMethod.PUT,
+            PathItem.HttpMethod.PATCH, PathItem.HttpMethod.DELETE);
     private static final List<PathItem.HttpMethod> METHOD_ORDER = List.of(
             PathItem.HttpMethod.GET, PathItem.HttpMethod.HEAD, PathItem.HttpMethod.OPTIONS,
             PathItem.HttpMethod.POST, PathItem.HttpMethod.PUT, PathItem.HttpMethod.PATCH,
@@ -83,6 +88,30 @@ public class OpenApiConfig {
     }
 
     @Bean
+    public OpenApiCustomiser csrfSecurityRequirements() {
+        return openApi -> {
+            Paths paths = openApi.getPaths();
+            if (paths == null) {
+                return;
+            }
+            paths.values().forEach(path -> path.readOperationsMap().forEach((method, operation) -> {
+                if (CSRF_METHODS.contains(method)) {
+                    SecurityRequirement csrf = new SecurityRequirement().addList(CSRF_TOKEN_SCHEME);
+                    if (operation.getSecurity() == null) {
+                        // The browser supplies the session cookie when Basic is omitted.
+                        SecurityRequirement basicWithCsrf = new SecurityRequirement()
+                                .addList(BASIC_AUTH_SCHEME).addList(CSRF_TOKEN_SCHEME);
+                        operation.setSecurity(List.of(basicWithCsrf, csrf));
+                    } else if (operation.getSecurity().isEmpty()) {
+                        // Registration opts out of Basic and has an empty security list.
+                        operation.setSecurity(List.of(csrf));
+                    }
+                }
+            }));
+        };
+    }
+
+    @Bean
     public OpenAPI cinemaOpenApi() {
         return new OpenAPI()
                 .info(new Info().title("Cinema API").version("1.0-SNAPSHOT")
@@ -92,12 +121,24 @@ public class OpenApiConfig {
                                 Sign in with your email, or use **Authorize** for HTTP Basic. \
                                 Check your active account with **GET /me**.
 
-                                **Switch accounts:** sign in again, or change Basic credentials \
-                                in **Authorize**, then execute **GET /me**.
+                                **Switch accounts**\s\s
+                                Sign in again or change Basic credentials in **Authorize**. \
+                                Send a request with the new credentials to switch the account \
+                                in your current session.
 
-                                **Sign out:** **Sign out** ends your session. \
-                                **Authorize → Logout** only clears Basic credentials \
-                                in Swagger. Basic requests can sign you in again."""))
+                                **End your session**\s\s
+                                Use **Sign out** to end your session. \
+                                **Authorize → Logout** for basicAuth only clears the saved \
+                                credentials in Swagger. Any existing sign-in stays active. \
+                                To stay signed out, clear Basic credentials before **Sign out**.
+
+                                **Use a CSRF token**\s\s
+                                For state-changing requests, run **GET /csrf** \
+                                and enter the token under csrfToken in **Authorize**. \
+                                Protected operations also require a signed-in session or Basic. \
+                                Get a fresh token after form sign-in, after Basic authenticates \
+                                an anonymous session, or when the session ends. Switching Basic \
+                                accounts in an authenticated session keeps the token valid."""))
                 .tags(List.of(
                         new Tag().name("Authentication"),
                         new Tag().name("Movies"),
@@ -106,11 +147,15 @@ public class OpenApiConfig {
                         new Tag().name("Shopping cart"),
                         new Tag().name("Orders"),
                         new Tag().name("Users")))
-                .components(new Components().addSecuritySchemes(BASIC_AUTH_SCHEME,
-                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")
-                                .description("Use your email as username. "
-                                        + "Basic requests can change the account "
-                                        + "in your session.")))
+                .components(new Components()
+                        .addSecuritySchemes(BASIC_AUTH_SCHEME,
+                                new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")
+                                        .description("Enter your email in the Username field."))
+                        .addSecuritySchemes(CSRF_TOKEN_SCHEME,
+                                new SecurityScheme().type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.HEADER).name("X-CSRF-TOKEN")
+                                        .description("Enter the token from **GET /csrf**.  \n"
+                                                + "**Header:** X-CSRF-TOKEN")))
                 .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH_SCHEME));
     }
 

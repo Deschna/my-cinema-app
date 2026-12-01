@@ -3,7 +3,9 @@
 Welcome to My Cinema App! This project is an imitation of a cinema application.
 This project is intended for local demonstration only.
 <br>With this app, you can easily manage various movie-related tasks as a user or administrator using the following endpoints:
-- `POST: /register` - for all unauthorized users, to register as a new user (by default, have a user role after registration)
+- `POST: /register` - for all users, to register a new account with the USER role (requires a CSRF token)
+- `GET: /csrf` - for all users, to get a CSRF token for the current session
+- `GET: /me` - for authenticated users, to get their account details and roles
 - `GET: /cinema-halls`  - for USER and ADMIN, to get all available cinema halls
 - `POST: /cinema-halls` - for ADMIN, to create a cinema hall
 - `GET: /movies` - for USER and ADMIN, to get all available movies
@@ -36,6 +38,16 @@ by OpenAI Codex using Swagger UI.
 - Deploy the WAR file to a Servlet 4-compatible container, such as Tomcat 9
 - With the default Tomcat settings and generated WAR name, open
   `http://localhost:8080/my-cinema-app-1.0-SNAPSHOT`
+
+### Using Postman or another HTTP client
+
+1. For protected operations, use an authenticated session or HTTP Basic with
+   your email and password. With Basic, `GET /me` lets you sign in before fetching a token.
+2. State-changing requests require a CSRF token. Get it from `GET /csrf` and send
+   it in the `X-CSRF-TOKEN` header with the same `JSESSIONID` cookie.
+3. Get a fresh token after form sign-in, the first Basic sign-in in an anonymous
+   session, or when the session ends.
+
 ## Used Technologies
 - Java `17.0.6`
 - Apache Maven `3.8.7`

@@ -13,6 +13,7 @@
         <h2>Sign out</h2>
         <p>Are you sure you want to sign out?</p>
         <form method="post" action="${pageContext.request.contextPath}/logout">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
             <button type="submit">Sign out</button>
         </form>
         <a class="security-link" href="${pageContext.request.contextPath}/swagger-ui.html">Open Swagger</a>
