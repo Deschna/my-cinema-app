@@ -7,6 +7,7 @@ import cinema.model.User;
 import cinema.service.OrderService;
 import cinema.service.ShoppingCartService;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +25,8 @@ public class OrderServiceImpl implements OrderService {
     public Order completeOrder(ShoppingCart shoppingCart) {
         Order order = new Order();
         order.setOrderTime(LocalDateTime.now());
-        order.setTickets(shoppingCart.getTickets());
+        // Reusing the cart's Hibernate collection can remove its ticket links on flush.
+        order.setTickets(new ArrayList<>(shoppingCart.getTickets()));
         order.setUser(shoppingCart.getUser());
         orderDao.add(order);
         shoppingCartService.clear(shoppingCart);
