@@ -8,6 +8,7 @@ import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
 import java.util.Set;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
@@ -24,6 +25,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
+    @Transactional
     public User register(String email, String password) {
         User user = new User();
         user.setEmail(email);

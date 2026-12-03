@@ -5,7 +5,6 @@ import cinema.dao.ShoppingCartDao;
 import cinema.exception.DataProcessingException;
 import cinema.model.ShoppingCart;
 import cinema.model.User;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.springframework.stereotype.Repository;
@@ -18,8 +17,8 @@ public class ShoppingCartDaoImpl extends AbstractDao<ShoppingCart> implements Sh
 
     @Override
     public ShoppingCart getByUser(User user) {
-        try (Session session = factory.openSession()) {
-            Query<ShoppingCart> getByUser = session.createQuery(
+        try {
+            Query<ShoppingCart> getByUser = factory.getCurrentSession().createQuery(
                     "SELECT DISTINCT sc FROM ShoppingCart sc "
                             + "left join fetch sc.tickets t "
                             + "left join fetch t.movieSession ms "

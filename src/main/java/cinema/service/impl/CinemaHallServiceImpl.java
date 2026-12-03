@@ -6,6 +6,7 @@ import cinema.model.CinemaHall;
 import cinema.service.CinemaHallService;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CinemaHallServiceImpl implements CinemaHallService {
@@ -16,17 +17,20 @@ public class CinemaHallServiceImpl implements CinemaHallService {
     }
 
     @Override
+    @Transactional
     public CinemaHall add(CinemaHall cinemaHall) {
         return cinemaHallDao.add(cinemaHall);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CinemaHall get(Long id) {
         return cinemaHallDao.get(id).orElseThrow(
                 () -> new ResourceNotFoundException("CinemaHall not found by id: " + id));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<CinemaHall> getAll() {
         return cinemaHallDao.getAll();
     }
