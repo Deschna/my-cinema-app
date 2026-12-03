@@ -88,7 +88,7 @@ public class SecurityConfig {
                         .requestMatchers(antMatcher(HttpMethod.POST, "/orders/complete"))
                         .hasRole("USER")
                         .requestMatchers(
-                                antMatcher(HttpMethod.PUT, "/shopping-carts/movie-sessions"))
+                                antMatcher(HttpMethod.POST, "/shopping-carts/movie-sessions"))
                         .hasRole("USER")
                         .anyRequest().denyAll())
                 .formLogin(form -> form

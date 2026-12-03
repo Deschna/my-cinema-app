@@ -23,7 +23,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Override
     @Transactional
-    public void addSession(MovieSession movieSession, User user) {
+    public Ticket addTicket(MovieSession movieSession, User user) {
         Ticket ticket = new Ticket();
         ticket.setMovieSession(movieSession);
         ticket.setUser(user);
@@ -31,6 +31,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         ticketDao.add(ticket);
         // The cart is managed in this transaction, so Hibernate flushes the new link.
         shoppingCart.getTickets().add(ticket);
+        return ticket;
     }
 
     @Override
