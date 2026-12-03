@@ -6,7 +6,6 @@ import cinema.exception.DataProcessingException;
 import cinema.model.Order;
 import cinema.model.User;
 import java.util.List;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.springframework.stereotype.Repository;
@@ -19,8 +18,8 @@ public class OrderDaoImpl extends AbstractDao<Order> implements OrderDao {
 
     @Override
     public List<Order> getOrdersHistory(User user) {
-        try (Session session = factory.openSession()) {
-            Query<Order> getByUser = session.createQuery(
+        try {
+            Query<Order> getByUser = factory.getCurrentSession().createQuery(
                     "SELECT DISTINCT o FROM Order o "
                             + "join fetch o.tickets t "
                             + "join fetch t.movieSession ms "

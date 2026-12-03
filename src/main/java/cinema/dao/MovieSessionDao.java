@@ -10,9 +10,9 @@ public interface MovieSessionDao {
 
     Optional<MovieSession> get(Long id);
 
+    Optional<MovieSession> getForUpdate(Long id);
+
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
 
-    MovieSession update(MovieSession movieSession);
-
-    void delete(Long id);
+    boolean delete(Long id);
 }

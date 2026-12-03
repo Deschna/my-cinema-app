@@ -6,7 +6,6 @@ import cinema.exception.DataProcessingException;
 import cinema.model.MovieSession;
 import java.time.LocalDate;
 import java.util.List;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.springframework.stereotype.Repository;
@@ -19,8 +18,8 @@ public class MovieSessionDaoImpl extends AbstractDao<MovieSession> implements Mo
 
     @Override
     public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
-        try (Session session = factory.openSession()) {
-            Query<MovieSession> getAvailableSessions = session.createQuery(
+        try {
+            Query<MovieSession> getAvailableSessions = factory.getCurrentSession().createQuery(
                     "FROM MovieSession ms WHERE ms.movie.id = :id "
                             + "AND DATE_FORMAT(showTime, '%Y-%m-%d') = :date", MovieSession.class);
             getAvailableSessions.setParameter("id", movieId);

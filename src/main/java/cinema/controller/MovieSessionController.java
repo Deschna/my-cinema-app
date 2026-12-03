@@ -4,7 +4,6 @@ import cinema.dto.request.MovieSessionRequestDto;
 import cinema.dto.response.MovieSessionResponseDto;
 import cinema.model.MovieSession;
 import cinema.service.MovieSessionService;
-import cinema.service.mapper.RequestDtoMapper;
 import cinema.service.mapper.ResponseDtoMapper;
 import cinema.util.DateTimePatternUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,25 +33,21 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class MovieSessionController {
     private final MovieSessionService movieSessionService;
-    private final RequestDtoMapper<MovieSessionRequestDto, MovieSession>
-            movieSessionRequestDtoMapper;
     private final ResponseDtoMapper<MovieSessionResponseDto, MovieSession>
             movieSessionResponseDtoMapper;
 
     public MovieSessionController(MovieSessionService movieSessionService,
-            RequestDtoMapper<MovieSessionRequestDto, MovieSession> movieSessionRequestDtoMapper,
             ResponseDtoMapper<MovieSessionResponseDto, MovieSession>
                                       movieSessionResponseDtoMapper) {
         this.movieSessionService = movieSessionService;
-        this.movieSessionRequestDtoMapper = movieSessionRequestDtoMapper;
         this.movieSessionResponseDtoMapper = movieSessionResponseDtoMapper;
     }
 
     @PostMapping
     @Operation(summary = "Schedule a movie session (ADMIN)")
     public MovieSessionResponseDto add(@RequestBody @Valid MovieSessionRequestDto requestDto) {
-        MovieSession movieSession = movieSessionRequestDtoMapper.mapToModel(requestDto);
-        movieSessionService.add(movieSession);
+        MovieSession movieSession = movieSessionService.create(
+                requestDto.getMovieId(), requestDto.getCinemaHallId(), requestDto.getShowTime());
         return movieSessionResponseDtoMapper.mapToDto(movieSession);
     }
 
@@ -79,9 +74,8 @@ public class MovieSessionController {
                                                   + "GET /movie-sessions/available", example = "1")
                                           Long id,
                                           @RequestBody @Valid MovieSessionRequestDto requestDto) {
-        MovieSession movieSession = movieSessionRequestDtoMapper.mapToModel(requestDto);
-        movieSession.setId(id);
-        movieSessionService.update(movieSession);
+        MovieSession movieSession = movieSessionService.update(id, requestDto.getMovieId(),
+                requestDto.getCinemaHallId(), requestDto.getShowTime());
         return movieSessionResponseDtoMapper.mapToDto(movieSession);
     }
 

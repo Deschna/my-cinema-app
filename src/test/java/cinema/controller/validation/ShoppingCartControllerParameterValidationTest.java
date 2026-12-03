@@ -14,6 +14,7 @@ import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
 import cinema.service.mapper.ResponseDtoMapper;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterAll;
@@ -105,7 +106,7 @@ class ShoppingCartControllerParameterValidationTest {
         }
 
         @Override
-        public MovieSession add(MovieSession session) {
+        public MovieSession create(Long movieId, Long cinemaHallId, LocalDateTime showTime) {
             throw new UnsupportedOperationException();
         }
 
@@ -116,7 +117,8 @@ class ShoppingCartControllerParameterValidationTest {
         }
 
         @Override
-        public MovieSession update(MovieSession movieSession) {
+        public MovieSession update(
+                Long id, Long movieId, Long cinemaHallId, LocalDateTime showTime) {
             throw new UnsupportedOperationException();
         }
 
@@ -145,11 +147,6 @@ class ShoppingCartControllerParameterValidationTest {
 
         @Override
         public void registerNewShoppingCart(User user) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public void clear(ShoppingCart shoppingCart) {
             throw new UnsupportedOperationException();
         }
 

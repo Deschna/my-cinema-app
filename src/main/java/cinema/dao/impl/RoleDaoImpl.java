@@ -5,7 +5,6 @@ import cinema.dao.RoleDao;
 import cinema.exception.DataProcessingException;
 import cinema.model.Role;
 import java.util.Optional;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Repository;
 
@@ -17,8 +16,9 @@ public class RoleDaoImpl extends AbstractDao<Role> implements RoleDao {
 
     @Override
     public Optional<Role> getByName(Role.RoleName roleName) {
-        try (Session session = factory.openSession()) {
-            return session.createQuery("FROM Role WHERE roleName = :roleName", Role.class)
+        try {
+            return factory.getCurrentSession()
+                    .createQuery("FROM Role WHERE roleName = :roleName", Role.class)
                     .setParameter("roleName", roleName)
                     .uniqueResultOptional();
         } catch (Exception e) {

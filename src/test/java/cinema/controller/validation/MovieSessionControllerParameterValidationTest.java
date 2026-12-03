@@ -7,15 +7,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cinema.controller.MovieSessionController;
-import cinema.dto.request.MovieSessionRequestDto;
 import cinema.dto.response.MovieSessionResponseDto;
 import cinema.model.MovieSession;
 import cinema.service.MovieSessionService;
-import cinema.service.mapper.RequestDtoMapper;
 import cinema.service.mapper.ResponseDtoMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -30,12 +29,11 @@ class MovieSessionControllerParameterValidationTest {
             new RequestParameterValidationFixture();
 
     @Test
-    void validatesIdentifiersBeforeCallingMapperOrService() throws Exception {
+    void validatesIdentifiersBeforeCallingService() throws Exception {
         CountingMovieSessionService service = new CountingMovieSessionService();
-        CountingMovieSessionMapper requestMapper = new CountingMovieSessionMapper();
         try (AnnotationConfigApplicationContext context = VALIDATION.controllerContext(
                 MovieSessionController.class,
-                () -> movieSessionController(service, requestMapper)
+                () -> movieSessionController(service)
         )) {
             MockMvc mockMvc = VALIDATION.mockMvc(
                     context.getBean(MovieSessionController.class)
@@ -90,14 +88,12 @@ class MovieSessionControllerParameterValidationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(validMovieSessionJson()))
                     .andExpect(status().isBadRequest());
-            assertEquals(0, requestMapper.callCount());
             assertEquals(0, service.updateCallCount());
 
             mockMvc.perform(put("/movie-sessions/1")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(validMovieSessionJson()))
                     .andExpect(status().isOk());
-            assertEquals(1, requestMapper.callCount());
             assertEquals(1, service.updateCallCount());
 
             mockMvc.perform(delete("/movie-sessions/0"))
@@ -116,31 +112,15 @@ class MovieSessionControllerParameterValidationTest {
     }
 
     private static MovieSessionController movieSessionController(
-            CountingMovieSessionService service,
-            CountingMovieSessionMapper requestMapper) {
+            CountingMovieSessionService service) {
         ResponseDtoMapper<MovieSessionResponseDto, MovieSession> responseMapper =
                 movieSession -> new MovieSessionResponseDto();
-        return new MovieSessionController(service, requestMapper, responseMapper);
+        return new MovieSessionController(service, responseMapper);
     }
 
     private static String validMovieSessionJson() {
         return "{\"movieId\":1,\"cinemaHallId\":1,"
                 + "\"showTime\":\"2026-10-13T18:30:00\"}";
-    }
-
-    private static final class CountingMovieSessionMapper
-            implements RequestDtoMapper<MovieSessionRequestDto, MovieSession> {
-        private int calls;
-
-        @Override
-        public MovieSession mapToModel(MovieSessionRequestDto dto) {
-            calls++;
-            return new MovieSession();
-        }
-
-        int callCount() {
-            return calls;
-        }
     }
 
     private static final class CountingMovieSessionService implements MovieSessionService {
@@ -155,7 +135,7 @@ class MovieSessionControllerParameterValidationTest {
         }
 
         @Override
-        public MovieSession add(MovieSession session) {
+        public MovieSession create(Long movieId, Long cinemaHallId, LocalDateTime showTime) {
             throw new UnsupportedOperationException();
         }
 
@@ -165,9 +145,10 @@ class MovieSessionControllerParameterValidationTest {
         }
 
         @Override
-        public MovieSession update(MovieSession movieSession) {
+        public MovieSession update(
+                Long id, Long movieId, Long cinemaHallId, LocalDateTime showTime) {
             updateCalls++;
-            return movieSession;
+            return new MovieSession();
         }
 
         @Override

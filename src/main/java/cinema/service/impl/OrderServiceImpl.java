@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -22,18 +23,22 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Order completeOrder(ShoppingCart shoppingCart) {
+    @Transactional
+    public Order completeOrder(User user) {
+        ShoppingCart shoppingCart = shoppingCartService.getByUser(user);
         Order order = new Order();
         order.setOrderTime(LocalDateTime.now());
         // Reusing the cart's Hibernate collection can remove its ticket links on flush.
         order.setTickets(new ArrayList<>(shoppingCart.getTickets()));
         order.setUser(shoppingCart.getUser());
         orderDao.add(order);
-        shoppingCartService.clear(shoppingCart);
+        // Hibernate removes the links when it flushes this managed collection.
+        shoppingCart.getTickets().clear();
         return order;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Order> getOrdersHistory(User user) {
         return orderDao.getOrdersHistory(user);
     }
