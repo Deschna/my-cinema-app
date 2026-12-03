@@ -146,6 +146,11 @@ class ShoppingCartControllerParameterValidationTest {
         }
 
         @Override
+        public ShoppingCart getByUserForUpdate(User user) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void registerNewShoppingCart(User user) {
             throw new UnsupportedOperationException();
         }

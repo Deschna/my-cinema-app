@@ -3,6 +3,7 @@ package cinema.controller;
 import cinema.dto.response.ApiErrorCode;
 import cinema.dto.response.ApiErrorResponse;
 import cinema.exception.DuplicateEmailException;
+import cinema.exception.EmptyCartException;
 import cinema.exception.ResourceNotFoundException;
 import cinema.exception.ResourceReferencedException;
 import java.util.ArrayList;
@@ -189,6 +190,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 status,
                 ApiErrorCode.RESOURCE_REFERENCED,
                 "Requested resource is referenced by other data",
+                request,
+                Map.of()
+        );
+        return new ResponseEntity<>(body, status);
+    }
+
+    @ExceptionHandler(EmptyCartException.class)
+    public ResponseEntity<ApiErrorResponse> handleEmptyCart(WebRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        ApiErrorResponse body = createErrorResponse(
+                status,
+                ApiErrorCode.EMPTY_CART,
+                "Shopping cart is empty",
                 request,
                 Map.of()
         );

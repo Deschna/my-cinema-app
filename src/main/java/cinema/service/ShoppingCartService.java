@@ -9,5 +9,7 @@ public interface ShoppingCartService {
 
     ShoppingCart getByUser(User user);
 
+    ShoppingCart getByUserForUpdate(User user);
+
     void registerNewShoppingCart(User user);
 }

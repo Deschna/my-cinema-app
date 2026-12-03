@@ -7,4 +7,7 @@ public interface ShoppingCartDao {
     ShoppingCart add(ShoppingCart shoppingCart);
 
     ShoppingCart getByUser(User user);
+
+    // Access lazy associations within the same transaction.
+    ShoppingCart getByUserForUpdate(User user);
 }
