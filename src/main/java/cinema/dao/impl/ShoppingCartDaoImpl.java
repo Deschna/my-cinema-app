@@ -16,6 +16,13 @@ public class ShoppingCartDaoImpl extends AbstractDao<ShoppingCart> implements Sh
     }
 
     @Override
+    public ShoppingCart getByUserForUpdate(User user) {
+        // The cart uses its user's ID as its primary key.
+        return getForUpdate(user.getId()).orElseThrow(() -> new IllegalStateException(
+                "ShoppingCart not found for user id: " + user.getId()));
+    }
+
+    @Override
     public ShoppingCart getByUser(User user) {
         try {
             Query<ShoppingCart> getByUser = factory.getCurrentSession().createQuery(

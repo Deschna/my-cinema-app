@@ -8,6 +8,7 @@ import cinema.model.Ticket;
 import cinema.model.User;
 import cinema.service.ShoppingCartService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,7 +27,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         Ticket ticket = new Ticket();
         ticket.setMovieSession(movieSession);
         ticket.setUser(user);
-        ShoppingCart shoppingCart = shoppingCartDao.getByUser(user);
+        ShoppingCart shoppingCart = shoppingCartDao.getByUserForUpdate(user);
         ticketDao.add(ticket);
         // The cart is managed in this transaction, so Hibernate flushes the new link.
         shoppingCart.getTickets().add(ticket);
@@ -36,6 +37,13 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Transactional(readOnly = true)
     public ShoppingCart getByUser(User user) {
         return shoppingCartDao.getByUser(user);
+    }
+
+    @Override
+    // The caller's transaction must hold the lock through the cart mutation and commit.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public ShoppingCart getByUserForUpdate(User user) {
+        return shoppingCartDao.getByUserForUpdate(user);
     }
 
     @Override

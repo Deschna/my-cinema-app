@@ -1,6 +1,7 @@
 package cinema.service.impl;
 
 import cinema.dao.OrderDao;
+import cinema.exception.EmptyCartException;
 import cinema.model.Order;
 import cinema.model.ShoppingCart;
 import cinema.model.User;
@@ -25,7 +26,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order completeOrder(User user) {
-        ShoppingCart shoppingCart = shoppingCartService.getByUser(user);
+        ShoppingCart shoppingCart = shoppingCartService.getByUserForUpdate(user);
+        if (shoppingCart.getTickets().isEmpty()) {
+            throw new EmptyCartException();
+        }
         Order order = new Order();
         order.setOrderTime(LocalDateTime.now());
         // Reusing the cart's Hibernate collection can remove its ticket links on flush.
