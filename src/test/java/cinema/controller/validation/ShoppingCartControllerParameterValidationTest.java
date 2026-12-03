@@ -1,18 +1,24 @@
 package cinema.controller.validation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cinema.controller.ShoppingCartController;
 import cinema.dto.response.ShoppingCartResponseDto;
+import cinema.model.CinemaHall;
+import cinema.model.Movie;
 import cinema.model.MovieSession;
 import cinema.model.ShoppingCart;
+import cinema.model.Ticket;
 import cinema.model.User;
 import cinema.service.MovieSessionService;
 import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
 import cinema.service.mapper.ResponseDtoMapper;
+import cinema.service.mapper.TicketMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,6 +30,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 class ShoppingCartControllerParameterValidationTest {
     private static final RequestParameterValidationFixture VALIDATION =
@@ -47,7 +54,7 @@ class ShoppingCartControllerParameterValidationTest {
             );
             Authentication authentication = authentication();
 
-            mockMvc.perform(put("/shopping-carts/movie-sessions")
+            mockMvc.perform(post("/shopping-carts/movie-sessions")
                             .principal(authentication)
                             .param("movieSessionId", "0"))
                     .andExpect(status().isBadRequest());
@@ -55,10 +62,19 @@ class ShoppingCartControllerParameterValidationTest {
             assertEquals(0, movieSessionService.getCallCount());
             assertEquals(0, shoppingCartService.addCallCount());
 
-            mockMvc.perform(put("/shopping-carts/movie-sessions")
+            MvcResult result = mockMvc.perform(post("/shopping-carts/movie-sessions")
                             .principal(authentication)
                             .param("movieSessionId", "1"))
-                    .andExpect(status().isOk());
+                    .andExpect(status().isCreated())
+                    .andReturn();
+            JsonNode ticket = new ObjectMapper()
+                    .readTree(result.getResponse().getContentAsString());
+            assertEquals(42L, ticket.get("ticketId").longValue());
+            assertEquals(1L, ticket.get("movieSessionId").longValue());
+            assertEquals(2L, ticket.get("movieId").longValue());
+            assertEquals("Test movie", ticket.get("movieTitle").textValue());
+            assertEquals(3L, ticket.get("cinemaHallId").longValue());
+            assertEquals("2027-01-02T18:30:45", ticket.get("showTime").textValue());
             assertEquals(1, userService.findCallCount());
             assertEquals(1, movieSessionService.getCallCount());
             assertEquals(1, shoppingCartService.addCallCount());
@@ -80,7 +96,8 @@ class ShoppingCartControllerParameterValidationTest {
                 shoppingCartService,
                 userService,
                 movieSessionService,
-                mapper
+                mapper,
+                new TicketMapper()
         );
     }
 
@@ -113,7 +130,17 @@ class ShoppingCartControllerParameterValidationTest {
         @Override
         public MovieSession get(Long id) {
             getCalls++;
-            return new MovieSession();
+            Movie movie = new Movie();
+            movie.setId(2L);
+            movie.setTitle("Test movie");
+            CinemaHall cinemaHall = new CinemaHall();
+            cinemaHall.setId(3L);
+            MovieSession session = new MovieSession();
+            session.setId(id);
+            session.setMovie(movie);
+            session.setCinemaHall(cinemaHall);
+            session.setShowTime(LocalDateTime.of(2027, 1, 2, 18, 30, 45));
+            return session;
         }
 
         @Override
@@ -136,8 +163,12 @@ class ShoppingCartControllerParameterValidationTest {
         private int addCalls;
 
         @Override
-        public void addSession(MovieSession movieSession, User user) {
+        public Ticket addTicket(MovieSession movieSession, User user) {
             addCalls++;
+            Ticket ticket = new Ticket();
+            ticket.setId(42L);
+            ticket.setMovieSession(movieSession);
+            return ticket;
         }
 
         @Override
