@@ -2,6 +2,7 @@ package cinema.controller;
 
 import cinema.dto.response.ApiErrorCode;
 import cinema.dto.response.ApiErrorResponse;
+import cinema.exception.CartLockConflictException;
 import cinema.exception.DuplicateEmailException;
 import cinema.exception.EmptyCartException;
 import cinema.exception.ResourceNotFoundException;
@@ -203,6 +204,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 status,
                 ApiErrorCode.EMPTY_CART,
                 "Shopping cart is empty",
+                request,
+                Map.of()
+        );
+        return new ResponseEntity<>(body, status);
+    }
+
+    @ExceptionHandler(CartLockConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleCartLockConflict(WebRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        ApiErrorResponse body = createErrorResponse(
+                status,
+                ApiErrorCode.CART_LOCK_CONFLICT,
+                "Shopping cart is busy. Try again.",
                 request,
                 Map.of()
         );
