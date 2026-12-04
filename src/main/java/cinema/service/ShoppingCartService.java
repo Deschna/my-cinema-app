@@ -8,6 +8,8 @@ import cinema.model.User;
 public interface ShoppingCartService {
     Ticket addTicket(MovieSession movieSession, User user);
 
+    void removeTicket(Long ticketId, User user);
+
     ShoppingCart getByUser(User user);
 
     ShoppingCart getByUserForUpdate(User user);

@@ -14,6 +14,7 @@ This project is intended for local demonstration only.
 - `POST: /movie-sessions` - for ADMIN, to create a movie session based on the movie, the cinema hall and the showtime
 - `PUT,DELETE: /movie-sessions/{id}` - for ADMIN, to update or delete a movie session by its ID
 - `POST: /shopping-carts/movie-sessions` - for USER, to add a ticket for a movie session to the user's cart
+- `DELETE: /shopping-carts/tickets/{ticketId}` - for USER, to remove a ticket from the user's cart
 - `GET: /shopping-carts/by-user` - for USER, to get tickets in the user's shopping cart
 - `POST: /orders/complete` - for USER, to buy tickets in the shopping cart
 - `GET: /orders` - for USER, to get order history by user

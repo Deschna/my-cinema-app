@@ -19,7 +19,9 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -62,21 +64,32 @@ public class ShoppingCartController {
             @Parameter(description = "Movie session ID from "
                     + "GET /movie-sessions/available", example = "1")
             Long movieSessionId) {
-        UserDetails details = (UserDetails) auth.getPrincipal();
-        String email = details.getUsername();
-        User user = userService.findByEmail(email).orElseThrow(
-                () -> new RuntimeException("User with email " + email + " not found"));
+        User user = getAuthenticatedUser(auth);
         MovieSession movieSession = movieSessionService.get(movieSessionId);
         return ticketResponseDtoMapper.mapToDto(shoppingCartService.addTicket(movieSession, user));
+    }
+
+    @DeleteMapping("/tickets/{ticketId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Remove a ticket from my cart (USER)")
+    public void removeTicket(
+            @Parameter(hidden = true) Authentication auth,
+            @PathVariable @Positive
+            @Parameter(description = "Ticket ID from my cart", example = "1")
+            Long ticketId) {
+        shoppingCartService.removeTicket(ticketId, getAuthenticatedUser(auth));
     }
 
     @GetMapping("/by-user")
     @Operation(summary = "View my cart (USER)")
     public ShoppingCartResponseDto getByUser(@Parameter(hidden = true) Authentication auth) {
+        return shoppingCartResponseDtoMapper.mapToDto(
+                shoppingCartService.getByUser(getAuthenticatedUser(auth)));
+    }
+
+    private User getAuthenticatedUser(Authentication auth) {
         UserDetails details = (UserDetails) auth.getPrincipal();
-        String email = details.getUsername();
-        User user = userService.findByEmail(email).orElseThrow(
-                () -> new RuntimeException("User with email " + email + " not found"));
-        return shoppingCartResponseDtoMapper.mapToDto(shoppingCartService.getByUser(user));
+        return userService.findByEmail(details.getUsername()).orElseThrow(
+                () -> new IllegalStateException("Authenticated user not found"));
     }
 }

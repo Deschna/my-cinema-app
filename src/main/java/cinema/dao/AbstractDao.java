@@ -48,7 +48,16 @@ public abstract class AbstractDao<T> {
         }
     }
 
-    public boolean delete(Long id) {
+    public void delete(T entity) {
+        try {
+            factory.getCurrentSession().delete(entity);
+        } catch (Exception e) {
+            throw new DataProcessingException("Error during delete operation for "
+                    + clazz.getSimpleName(), e);
+        }
+    }
+
+    public boolean deleteWithLockAndFlush(Long id) {
         String errorMessage = "Error during delete operation for "
                 + clazz.getSimpleName() + ", id: " + id;
         try {
@@ -57,7 +66,7 @@ public abstract class AbstractDao<T> {
             if (entity == null) {
                 return false;
             }
-            session.delete(entity);
+            delete(entity);
             // Execute the DELETE here so this DAO can classify a foreign key violation.
             session.flush();
             return true;
@@ -65,6 +74,9 @@ public abstract class AbstractDao<T> {
             if (MySqlConstraintErrors.isReferencedRow(e)) {
                 throw new ResourceReferencedException(
                         errorMessage + "; resource is still referenced", e);
+            }
+            if (e instanceof DataProcessingException failure) {
+                throw failure;
             }
             throw new DataProcessingException(errorMessage, e);
         }

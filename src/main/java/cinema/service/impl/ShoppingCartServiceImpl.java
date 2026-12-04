@@ -2,11 +2,13 @@ package cinema.service.impl;
 
 import cinema.dao.ShoppingCartDao;
 import cinema.dao.TicketDao;
+import cinema.exception.ResourceNotFoundException;
 import cinema.model.MovieSession;
 import cinema.model.ShoppingCart;
 import cinema.model.Ticket;
 import cinema.model.User;
 import cinema.service.ShoppingCartService;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,19 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         // The cart is managed in this transaction, so Hibernate flushes the new link.
         shoppingCart.getTickets().add(ticket);
         return ticket;
+    }
+
+    @Override
+    @Transactional
+    public void removeTicket(Long ticketId, User user) {
+        List<Ticket> tickets = shoppingCartDao.getByUserForUpdate(user).getTickets();
+        Ticket ticket = tickets.stream()
+                .filter(cartTicket -> cartTicket.getId().equals(ticketId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found in cart"));
+        // Hibernate removes the cart link on flush before deleting the ticket it references.
+        tickets.remove(ticket);
+        ticketDao.delete(ticket);
     }
 
     @Override
