@@ -172,6 +172,11 @@ class ShoppingCartControllerParameterValidationTest {
         }
 
         @Override
+        public void removeTicket(Long ticketId, User user) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public ShoppingCart getByUser(User user) {
             throw new UnsupportedOperationException();
         }

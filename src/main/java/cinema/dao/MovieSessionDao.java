@@ -14,5 +14,5 @@ public interface MovieSessionDao {
 
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
 
-    boolean delete(Long id);
+    boolean deleteWithLockAndFlush(Long id);
 }

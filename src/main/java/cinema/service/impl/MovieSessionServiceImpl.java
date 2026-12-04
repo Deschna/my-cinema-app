@@ -67,7 +67,7 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     @Override
     @Transactional
     public void delete(Long id) {
-        if (!movieSessionDao.delete(id)) {
+        if (!movieSessionDao.deleteWithLockAndFlush(id)) {
             throw new ResourceNotFoundException("MovieSession not found by id: " + id);
         }
     }
