@@ -10,7 +10,13 @@ public interface MovieSessionDao {
 
     Optional<MovieSession> get(Long id);
 
-    Optional<MovieSession> getForUpdate(Long id);
+    // Requires a caller transaction. Returns false when the session does not exist.
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    boolean lockById(Long id);
+
+    int getCinemaHallCapacity(Long movieSessionId);
+
+    long countSoldTickets(Long id);
 
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
 

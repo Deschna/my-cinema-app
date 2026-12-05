@@ -5,31 +5,43 @@ import cinema.exception.EmptyCartException;
 import cinema.model.Order;
 import cinema.model.ShoppingCart;
 import cinema.model.User;
+import cinema.service.MovieSessionService;
 import cinema.service.OrderService;
 import cinema.service.ShoppingCartService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrderServiceImpl implements OrderService {
     private final OrderDao orderDao;
     private final ShoppingCartService shoppingCartService;
+    private final MovieSessionService movieSessionService;
 
-    public OrderServiceImpl(OrderDao orderDao, ShoppingCartService shoppingCartService) {
+    public OrderServiceImpl(OrderDao orderDao, ShoppingCartService shoppingCartService,
+                            MovieSessionService movieSessionService) {
         this.orderDao = orderDao;
         this.shoppingCartService = shoppingCartService;
+        this.movieSessionService = movieSessionService;
     }
 
     @Override
-    @Transactional
+    // Capacity reads must see purchases committed while this checkout waited for a session.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Order completeOrder(User user) {
         ShoppingCart shoppingCart = shoppingCartService.getByUserForUpdate(user);
         if (shoppingCart.getTickets().isEmpty()) {
             throw new EmptyCartException();
         }
+        Map<Long, Long> ticketQuantitiesBySession = shoppingCart.getTickets().stream()
+                .collect(Collectors.groupingBy(ticket -> ticket.getMovieSession().getId(),
+                        Collectors.counting()));
+        movieSessionService.validateTicketAvailability(ticketQuantitiesBySession);
         Order order = new Order();
         order.setOrderTime(LocalDateTime.now());
         // Reusing the cart's Hibernate collection can remove its ticket links on flush.

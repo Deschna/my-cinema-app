@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -116,6 +117,11 @@ class ShoppingCartControllerParameterValidationTest {
 
     private static final class CountingMovieSessionService implements MovieSessionService {
         private int getCalls;
+
+        @Override
+        public void validateTicketAvailability(Map<Long, Long> ticketQuantitiesBySession) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {

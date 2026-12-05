@@ -2,7 +2,9 @@ package cinema.dao.impl;
 
 import cinema.dao.AbstractDao;
 import cinema.dao.MovieSessionDao;
+import cinema.dao.MySqlLockErrors;
 import cinema.exception.DataProcessingException;
+import cinema.exception.MovieSessionLockConflictException;
 import cinema.model.MovieSession;
 import java.time.LocalDate;
 import java.util.List;
@@ -14,6 +16,50 @@ import org.springframework.stereotype.Repository;
 public class MovieSessionDaoImpl extends AbstractDao<MovieSession> implements MovieSessionDao {
     public MovieSessionDaoImpl(SessionFactory factory) {
         super(factory, MovieSession.class);
+    }
+
+    @Override
+    public boolean lockById(Long id) {
+        try {
+            // Lock only the session row, even if Hibernate has already loaded the entity.
+            return factory.getCurrentSession().createNativeQuery(
+                            "SELECT id FROM movie_sessions WHERE id = :id FOR UPDATE")
+                    .setParameter("id", id)
+                    .uniqueResult() != null;
+        } catch (Exception e) {
+            if (MySqlLockErrors.isLockConflict(e)) {
+                throw new MovieSessionLockConflictException(id, e);
+            }
+            throw new DataProcessingException("Error locking MovieSession, id: " + id, e);
+        }
+    }
+
+    @Override
+    public int getCinemaHallCapacity(Long movieSessionId) {
+        try {
+            return factory.getCurrentSession().createQuery(
+                            "SELECT ms.cinemaHall.capacity FROM MovieSession ms WHERE ms.id = :id",
+                            Integer.class)
+                    .setParameter("id", movieSessionId)
+                    .getSingleResult();
+        } catch (Exception e) {
+            throw new DataProcessingException("Error reading hall capacity for MovieSession, id: "
+                    + movieSessionId, e);
+        }
+    }
+
+    @Override
+    public long countSoldTickets(Long id) {
+        try {
+            return factory.getCurrentSession().createQuery(
+                            "SELECT count(t.id) FROM Order o JOIN o.tickets t "
+                                    + "WHERE t.movieSession.id = :id", Long.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+        } catch (Exception e) {
+            throw new DataProcessingException("Error counting sold tickets for MovieSession, id: "
+                    + id, e);
+        }
     }
 
     @Override
