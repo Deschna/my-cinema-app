@@ -1,6 +1,8 @@
 package cinema.service.impl;
 
 import cinema.dao.MovieSessionDao;
+import cinema.exception.InsufficientAvailableTicketsException;
+import cinema.exception.MovieSessionInUseException;
 import cinema.exception.ResourceNotFoundException;
 import cinema.model.CinemaHall;
 import cinema.model.Movie;
@@ -11,7 +13,9 @@ import cinema.service.MovieSessionService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -35,6 +39,24 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void validateTicketAvailability(Map<Long, Long> ticketQuantitiesBySession) {
+        // Lock sessions in the same order even when carts list them differently.
+        List<Long> sessionIds = ticketQuantitiesBySession.keySet().stream().sorted().toList();
+        for (Long sessionId : sessionIds) {
+            if (!movieSessionDao.lockById(sessionId)) {
+                throw new IllegalStateException("Cart ticket references missing session: "
+                        + sessionId);
+            }
+            long remaining = movieSessionDao.getCinemaHallCapacity(sessionId)
+                    - movieSessionDao.countSoldTickets(sessionId);
+            if (ticketQuantitiesBySession.get(sessionId) > remaining) {
+                throw new InsufficientAvailableTicketsException(sessionId);
+            }
+        }
+    }
+
+    @Override
     @Transactional
     public MovieSession create(Long movieId, Long cinemaHallId, LocalDateTime showTime) {
         MovieSession session = new MovieSession();
@@ -54,10 +76,16 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     @Override
     @Transactional
     public MovieSession update(Long id, Long movieId, Long cinemaHallId, LocalDateTime showTime) {
+        // Lock before any snapshot reads so MySQL also sees a checkout that just committed.
+        if (!movieSessionDao.lockById(id)) {
+            throw new ResourceNotFoundException("MovieSession not found by id: " + id);
+        }
+        if (movieSessionDao.countSoldTickets(id) > 0) {
+            throw new MovieSessionInUseException();
+        }
         Movie movie = movieService.get(movieId);
         CinemaHall cinemaHall = cinemaHallService.get(cinemaHallId);
-        MovieSession session = movieSessionDao.getForUpdate(id).orElseThrow(
-                () -> new ResourceNotFoundException("MovieSession not found by id: " + id));
+        MovieSession session = get(id);
         session.setMovie(movie);
         session.setCinemaHall(cinemaHall);
         session.setShowTime(showTime);

@@ -5,6 +5,9 @@ import cinema.dto.response.ApiErrorResponse;
 import cinema.exception.CartLockConflictException;
 import cinema.exception.DuplicateEmailException;
 import cinema.exception.EmptyCartException;
+import cinema.exception.InsufficientAvailableTicketsException;
+import cinema.exception.MovieSessionInUseException;
+import cinema.exception.MovieSessionLockConflictException;
 import cinema.exception.ResourceNotFoundException;
 import cinema.exception.ResourceReferencedException;
 import java.util.ArrayList;
@@ -197,6 +200,34 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(body, status);
     }
 
+    @ExceptionHandler(MovieSessionInUseException.class)
+    public ResponseEntity<ApiErrorResponse> handleMovieSessionInUse(WebRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        ApiErrorResponse body = createErrorResponse(
+                status,
+                ApiErrorCode.SESSION_IN_USE,
+                "Movie session cannot be updated because tickets have already been sold",
+                request,
+                Map.of()
+        );
+        return new ResponseEntity<>(body, status);
+    }
+
+    @ExceptionHandler(InsufficientAvailableTicketsException.class)
+    public ResponseEntity<ApiErrorResponse> handleInsufficientAvailableTickets(
+            InsufficientAvailableTicketsException ex, WebRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        ApiErrorResponse body = createErrorResponse(
+                status,
+                ApiErrorCode.INSUFFICIENT_CAPACITY,
+                "Not enough tickets are available for movie session with ID "
+                        + ex.getMovieSessionId(),
+                request,
+                Map.of()
+        );
+        return new ResponseEntity<>(body, status);
+    }
+
     @ExceptionHandler(EmptyCartException.class)
     public ResponseEntity<ApiErrorResponse> handleEmptyCart(WebRequest request) {
         HttpStatus status = HttpStatus.CONFLICT;
@@ -217,6 +248,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 status,
                 ApiErrorCode.CART_LOCK_CONFLICT,
                 "Shopping cart is busy. Try again.",
+                request,
+                Map.of()
+        );
+        return new ResponseEntity<>(body, status);
+    }
+
+    @ExceptionHandler(MovieSessionLockConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleMovieSessionLockConflict(WebRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        ApiErrorResponse body = createErrorResponse(
+                status,
+                ApiErrorCode.SESSION_LOCK_CONFLICT,
+                "Movie session is busy. Try again.",
                 request,
                 Map.of()
         );

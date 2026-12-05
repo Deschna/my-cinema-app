@@ -4,6 +4,7 @@ import cinema.model.MovieSession;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public interface MovieSessionService {
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
@@ -11,6 +12,9 @@ public interface MovieSessionService {
     MovieSession create(Long movieId, Long cinemaHallId, LocalDateTime showTime);
 
     MovieSession get(Long id);
+
+    // Must run in the transaction that records the purchase.
+    void validateTicketAvailability(Map<Long, Long> ticketQuantitiesBySession);
 
     MovieSession update(Long id, Long movieId, Long cinemaHallId, LocalDateTime showTime);
 

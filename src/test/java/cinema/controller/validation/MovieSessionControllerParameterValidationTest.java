@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -127,6 +128,11 @@ class MovieSessionControllerParameterValidationTest {
         private int findCalls;
         private int updateCalls;
         private int deleteCalls;
+
+        @Override
+        public void validateTicketAvailability(Map<Long, Long> ticketQuantitiesBySession) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
