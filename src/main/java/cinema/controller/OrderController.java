@@ -1,11 +1,11 @@
 package cinema.controller;
 
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.response.OrderResponseDto;
 import cinema.model.Order;
 import cinema.model.User;
 import cinema.service.OrderService;
 import cinema.service.UserService;
-import cinema.service.mapper.ResponseDtoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

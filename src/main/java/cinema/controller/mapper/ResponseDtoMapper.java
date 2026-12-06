@@ -1,4 +1,4 @@
-package cinema.service.mapper;
+package cinema.controller.mapper;
 
 public interface ResponseDtoMapper<D, T> {
     D mapToDto(T t);

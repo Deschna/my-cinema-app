@@ -1,10 +1,10 @@
 package cinema.controller;
 
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.request.MovieSessionRequestDto;
 import cinema.dto.response.MovieSessionResponseDto;
 import cinema.model.MovieSession;
 import cinema.service.MovieSessionService;
-import cinema.service.mapper.ResponseDtoMapper;
 import cinema.util.DateTimePatternUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

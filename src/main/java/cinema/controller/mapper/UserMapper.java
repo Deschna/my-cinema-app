@@ -1,4 +1,4 @@
-package cinema.service.mapper;
+package cinema.controller.mapper;
 
 import cinema.dto.response.UserResponseDto;
 import cinema.model.User;

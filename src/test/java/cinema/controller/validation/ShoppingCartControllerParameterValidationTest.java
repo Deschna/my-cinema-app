@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cinema.controller.ShoppingCartController;
+import cinema.controller.mapper.ResponseDtoMapper;
+import cinema.controller.mapper.TicketMapper;
 import cinema.dto.response.ShoppingCartResponseDto;
 import cinema.model.CinemaHall;
 import cinema.model.Movie;
@@ -15,8 +17,6 @@ import cinema.model.User;
 import cinema.service.MovieSessionService;
 import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
-import cinema.service.mapper.ResponseDtoMapper;
-import cinema.service.mapper.TicketMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;

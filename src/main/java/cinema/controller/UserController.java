@@ -1,10 +1,10 @@
 package cinema.controller;
 
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.response.UserResponseDto;
 import cinema.exception.ResourceNotFoundException;
 import cinema.model.User;
 import cinema.service.UserService;
-import cinema.service.mapper.ResponseDtoMapper;
 import cinema.validation.EmailFormat;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

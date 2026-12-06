@@ -1,4 +1,4 @@
-package cinema.service.mapper;
+package cinema.controller.mapper;
 
 import cinema.dto.request.CinemaHallRequestDto;
 import cinema.dto.response.CinemaHallResponseDto;
