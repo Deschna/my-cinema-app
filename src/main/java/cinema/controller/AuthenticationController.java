@@ -1,11 +1,11 @@
 package cinema.controller;
 
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.request.UserRegistrationRequestDto;
 import cinema.dto.response.CurrentUserResponseDto;
 import cinema.dto.response.UserResponseDto;
 import cinema.model.User;
 import cinema.service.AuthenticationService;
-import cinema.service.mapper.ResponseDtoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;

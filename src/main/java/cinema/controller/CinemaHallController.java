@@ -1,11 +1,11 @@
 package cinema.controller;
 
+import cinema.controller.mapper.RequestDtoMapper;
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.request.CinemaHallRequestDto;
 import cinema.dto.response.CinemaHallResponseDto;
 import cinema.model.CinemaHall;
 import cinema.service.CinemaHallService;
-import cinema.service.mapper.RequestDtoMapper;
-import cinema.service.mapper.ResponseDtoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;

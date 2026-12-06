@@ -1,4 +1,4 @@
-package cinema.service.mapper;
+package cinema.controller.mapper;
 
 import cinema.dto.response.ShoppingCartResponseDto;
 import cinema.model.ShoppingCart;

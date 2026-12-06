@@ -6,10 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cinema.controller.UserController;
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.response.UserResponseDto;
 import cinema.model.User;
 import cinema.service.UserService;
-import cinema.service.mapper.ResponseDtoMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Optional;

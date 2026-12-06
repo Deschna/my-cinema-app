@@ -1,5 +1,6 @@
 package cinema.controller;
 
+import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.response.ShoppingCartResponseDto;
 import cinema.dto.response.TicketResponseDto;
 import cinema.model.MovieSession;
@@ -9,7 +10,6 @@ import cinema.model.User;
 import cinema.service.MovieSessionService;
 import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
-import cinema.service.mapper.ResponseDtoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
