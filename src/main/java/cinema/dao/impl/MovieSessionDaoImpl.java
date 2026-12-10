@@ -63,6 +63,20 @@ public class MovieSessionDaoImpl extends AbstractDao<MovieSession> implements Mo
     }
 
     @Override
+    public boolean hasAnyTickets(Long id) {
+        try {
+            return !factory.getCurrentSession().createQuery(
+                            "SELECT t.id FROM Ticket t WHERE t.movieSession.id = :id", Long.class)
+                    .setParameter("id", id)
+                    .setMaxResults(1)
+                    .getResultList().isEmpty();
+        } catch (Exception e) {
+            throw new DataProcessingException("Error checking tickets for MovieSession, id: "
+                    + id, e);
+        }
+    }
+
+    @Override
     public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
         try {
             Query<MovieSession> getAvailableSessions = factory.getCurrentSession().createQuery(

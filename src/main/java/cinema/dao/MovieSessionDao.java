@@ -18,6 +18,9 @@ public interface MovieSessionDao {
 
     long countSoldTickets(Long id);
 
+    // Includes tickets in shopping carts as well as sold tickets.
+    boolean hasAnyTickets(Long id);
+
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
 
     boolean deleteWithLockAndFlush(Long id);

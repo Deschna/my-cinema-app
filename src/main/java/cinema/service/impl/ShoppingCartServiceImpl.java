@@ -7,9 +7,11 @@ import cinema.model.MovieSession;
 import cinema.model.ShoppingCart;
 import cinema.model.Ticket;
 import cinema.model.User;
+import cinema.service.MovieSessionService;
 import cinema.service.ShoppingCartService;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,21 +19,27 @@ import org.springframework.transaction.annotation.Transactional;
 public class ShoppingCartServiceImpl implements ShoppingCartService {
     private final ShoppingCartDao shoppingCartDao;
     private final TicketDao ticketDao;
+    private final MovieSessionService movieSessionService;
 
-    public ShoppingCartServiceImpl(ShoppingCartDao shoppingCartDao, TicketDao ticketDao) {
+    public ShoppingCartServiceImpl(ShoppingCartDao shoppingCartDao, TicketDao ticketDao,
+                                   MovieSessionService movieSessionService) {
         this.shoppingCartDao = shoppingCartDao;
         this.ticketDao = ticketDao;
+        this.movieSessionService = movieSessionService;
     }
 
     @Override
-    @Transactional
-    public Ticket addTicket(MovieSession movieSession, User user) {
+    // The cart is read first. READ_COMMITTED lets us see session edits committed
+    // while we wait for the session lock.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Ticket addTicket(Long movieSessionId, User user) {
+        // Lock the cart before the session to avoid deadlocks with checkout.
+        final ShoppingCart shoppingCart = shoppingCartDao.getByUserForUpdate(user);
+        MovieSession movieSession = movieSessionService.getForUpdate(movieSessionId);
         Ticket ticket = new Ticket();
         ticket.setMovieSession(movieSession);
         ticket.setUser(user);
-        ShoppingCart shoppingCart = shoppingCartDao.getByUserForUpdate(user);
         ticketDao.add(ticket);
-        // The cart is managed in this transaction, so Hibernate flushes the new link.
         shoppingCart.getTickets().add(ticket);
         return ticket;
     }

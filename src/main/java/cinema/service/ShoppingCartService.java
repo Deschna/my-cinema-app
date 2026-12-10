@@ -1,12 +1,11 @@
 package cinema.service;
 
-import cinema.model.MovieSession;
 import cinema.model.ShoppingCart;
 import cinema.model.Ticket;
 import cinema.model.User;
 
 public interface ShoppingCartService {
-    Ticket addTicket(MovieSession movieSession, User user);
+    Ticket addTicket(Long movieSessionId, User user);
 
     void removeTicket(Long ticketId, User user);
 
