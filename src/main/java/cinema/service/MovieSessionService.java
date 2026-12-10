@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 public interface MovieSessionService {
+    List<MovieSession> getAll();
+
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
 
     MovieSession create(Long movieId, Long cinemaHallId, LocalDateTime showTime);

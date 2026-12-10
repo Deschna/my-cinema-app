@@ -65,6 +65,8 @@ public class SecurityConfig {
                                 antMatcher(HttpMethod.HEAD, "/movie-sessions/available"))
                         .hasAnyRole("ADMIN", "USER")
                         .requestMatchers(
+                                antMatcher(HttpMethod.GET, "/movie-sessions"),
+                                antMatcher(HttpMethod.HEAD, "/movie-sessions"),
                                 antMatcher(HttpMethod.POST, "/movies"),
                                 antMatcher(HttpMethod.POST, "/cinema-halls"),
                                 antMatcher(HttpMethod.POST, "/movie-sessions"))

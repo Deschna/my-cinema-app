@@ -34,6 +34,12 @@ public class MovieSessionServiceImpl implements MovieSessionService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<MovieSession> getAll() {
+        return movieSessionDao.getAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
         return movieSessionDao.findAvailableSessions(movieId, date);
     }
