@@ -10,6 +10,8 @@ public interface MovieSessionDao {
 
     Optional<MovieSession> get(Long id);
 
+    List<MovieSession> getAll();
+
     // Requires a caller transaction. Returns false when the session does not exist.
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     boolean lockById(Long id);

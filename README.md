@@ -10,6 +10,7 @@ This project is intended for local demonstration only.
 - `POST: /cinema-halls` - for ADMIN, to create a cinema hall
 - `GET: /movies` - for USER and ADMIN, to get all available movies
 - `POST: /movies` - for ADMIN, to create a movie
+- `GET: /movie-sessions` - for ADMIN, to list all movie sessions
 - `GET: /movie-sessions/available` - for USER and ADMIN, to get all available movie sessions (depends on show time)
 - `POST: /movie-sessions` - for ADMIN, to create a movie session based on the movie, the cinema hall and the showtime
 - `PUT,DELETE: /movie-sessions/{id}` - for ADMIN, to update or delete a movie session by its ID

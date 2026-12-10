@@ -151,6 +151,11 @@ class MovieSessionControllerParameterValidationTest {
         }
 
         @Override
+        public List<MovieSession> getAll() {
+            return List.of();
+        }
+
+        @Override
         public MovieSession getForUpdate(Long id) {
             throw new UnsupportedOperationException();
         }

@@ -51,6 +51,14 @@ public class MovieSessionController {
         return movieSessionResponseDtoMapper.mapToDto(movieSession);
     }
 
+    @GetMapping
+    @Operation(summary = "List all movie sessions (ADMIN)")
+    public List<MovieSessionResponseDto> getAll() {
+        return movieSessionService.getAll().stream()
+                .map(movieSessionResponseDtoMapper::mapToDto)
+                .toList();
+    }
+
     @GetMapping("/available")
     @Operation(summary = "Find sessions by movie and date (USER / ADMIN)")
     public List<MovieSessionResponseDto> findAvailableSessions(
@@ -69,10 +77,7 @@ public class MovieSessionController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update a movie session (ADMIN)")
-    public MovieSessionResponseDto update(@PathVariable @Positive
-                                          @Parameter(description = "Movie session ID from "
-                                                  + "GET /movie-sessions/available", example = "1")
-                                          Long id,
+    public MovieSessionResponseDto update(@PathVariable @Positive Long id,
                                           @RequestBody @Valid MovieSessionRequestDto requestDto) {
         MovieSession movieSession = movieSessionService.update(id, requestDto.getMovieId(),
                 requestDto.getCinemaHallId(), requestDto.getShowTime());
@@ -81,9 +86,7 @@ public class MovieSessionController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a movie session (ADMIN)")
-    public void delete(@PathVariable @Positive
-                       @Parameter(description = "Movie session ID from "
-                               + "GET /movie-sessions/available", example = "1") Long id) {
+    public void delete(@PathVariable @Positive Long id) {
         movieSessionService.delete(id);
     }
 }
