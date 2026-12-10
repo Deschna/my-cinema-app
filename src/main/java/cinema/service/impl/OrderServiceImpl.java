@@ -34,6 +34,7 @@ public class OrderServiceImpl implements OrderService {
     // Capacity reads must see purchases committed while this checkout waited for a session.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Order completeOrder(User user) {
+        // Lock the cart before its sessions to avoid deadlocks with add-to-cart requests.
         ShoppingCart shoppingCart = shoppingCartService.getByUserForUpdate(user);
         if (shoppingCart.getTickets().isEmpty()) {
             throw new EmptyCartException();

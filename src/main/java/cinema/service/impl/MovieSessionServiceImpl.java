@@ -74,13 +74,18 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public MovieSession getForUpdate(Long id) {
+        lockSession(id);
+        return get(id);
+    }
+
+    @Override
     @Transactional
     public MovieSession update(Long id, Long movieId, Long cinemaHallId, LocalDateTime showTime) {
-        // Lock before any snapshot reads so MySQL also sees a checkout that just committed.
-        if (!movieSessionDao.lockById(id)) {
-            throw new ResourceNotFoundException("MovieSession not found by id: " + id);
-        }
-        if (movieSessionDao.countSoldTickets(id) > 0) {
+        // Hold the session lock so no tickets can be added during the update.
+        lockSession(id);
+        if (movieSessionDao.hasAnyTickets(id)) {
             throw new MovieSessionInUseException();
         }
         Movie movie = movieService.get(movieId);
@@ -96,6 +101,12 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     @Transactional
     public void delete(Long id) {
         if (!movieSessionDao.deleteWithLockAndFlush(id)) {
+            throw new ResourceNotFoundException("MovieSession not found by id: " + id);
+        }
+    }
+
+    private void lockSession(Long id) {
+        if (!movieSessionDao.lockById(id)) {
             throw new ResourceNotFoundException("MovieSession not found by id: " + id);
         }
     }

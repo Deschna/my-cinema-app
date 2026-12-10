@@ -13,6 +13,9 @@ public interface MovieSessionService {
 
     MovieSession get(Long id);
 
+    // Requires a caller transaction, which holds the lock until it ends.
+    MovieSession getForUpdate(Long id);
+
     // Must run in the transaction that records the purchase.
     void validateTicketAvailability(Map<Long, Long> ticketQuantitiesBySession);
 

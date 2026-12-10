@@ -3,11 +3,9 @@ package cinema.controller;
 import cinema.controller.mapper.ResponseDtoMapper;
 import cinema.dto.response.ShoppingCartResponseDto;
 import cinema.dto.response.TicketResponseDto;
-import cinema.model.MovieSession;
 import cinema.model.ShoppingCart;
 import cinema.model.Ticket;
 import cinema.model.User;
-import cinema.service.MovieSessionService;
 import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class ShoppingCartController {
     private final ShoppingCartService shoppingCartService;
-    private final MovieSessionService movieSessionService;
     private final UserService userService;
     private final ResponseDtoMapper<ShoppingCartResponseDto, ShoppingCart>
             shoppingCartResponseDtoMapper;
@@ -42,14 +39,12 @@ public class ShoppingCartController {
 
     public ShoppingCartController(ShoppingCartService shoppingCartService,
                                   UserService userService,
-                                  MovieSessionService movieSessionService,
                                   ResponseDtoMapper<ShoppingCartResponseDto, ShoppingCart>
                                           shoppingCartResponseDtoMapper,
                                   ResponseDtoMapper<TicketResponseDto, Ticket>
                                           ticketResponseDtoMapper) {
         this.shoppingCartService = shoppingCartService;
         this.userService = userService;
-        this.movieSessionService = movieSessionService;
         this.shoppingCartResponseDtoMapper = shoppingCartResponseDtoMapper;
         this.ticketResponseDtoMapper = ticketResponseDtoMapper;
     }
@@ -65,8 +60,8 @@ public class ShoppingCartController {
                     + "GET /movie-sessions/available", example = "1")
             Long movieSessionId) {
         User user = getAuthenticatedUser(auth);
-        MovieSession movieSession = movieSessionService.get(movieSessionId);
-        return ticketResponseDtoMapper.mapToDto(shoppingCartService.addTicket(movieSession, user));
+        Ticket ticket = shoppingCartService.addTicket(movieSessionId, user);
+        return ticketResponseDtoMapper.mapToDto(ticket);
     }
 
     @DeleteMapping("/tickets/{ticketId}")

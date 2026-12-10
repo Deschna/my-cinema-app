@@ -206,7 +206,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ApiErrorResponse body = createErrorResponse(
                 status,
                 ApiErrorCode.SESSION_IN_USE,
-                "Movie session cannot be updated because tickets have already been sold",
+                "Movie session has tickets in shopping carts or orders",
                 request,
                 Map.of()
         );

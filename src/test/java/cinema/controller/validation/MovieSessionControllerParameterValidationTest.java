@@ -151,6 +151,11 @@ class MovieSessionControllerParameterValidationTest {
         }
 
         @Override
+        public MovieSession getForUpdate(Long id) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public MovieSession update(
                 Long id, Long movieId, Long cinemaHallId, LocalDateTime showTime) {
             updateCalls++;
