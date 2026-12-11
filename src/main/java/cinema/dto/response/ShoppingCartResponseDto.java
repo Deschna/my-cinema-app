@@ -4,14 +4,14 @@ import java.util.List;
 
 public class ShoppingCartResponseDto {
     private Long userId;
-    private List<Long> ticketIds;
+    private List<TicketResponseDto> tickets;
 
-    public List<Long> getTicketIds() {
-        return ticketIds;
+    public List<TicketResponseDto> getTickets() {
+        return tickets;
     }
 
-    public void setTicketIds(List<Long> ticketIds) {
-        this.ticketIds = ticketIds;
+    public void setTickets(List<TicketResponseDto> tickets) {
+        this.tickets = tickets;
     }
 
     public Long getUserId() {
