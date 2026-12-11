@@ -2,6 +2,7 @@ package cinema.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+import javax.validation.constraints.Future;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 
@@ -16,6 +17,7 @@ public class MovieSessionRequestDto {
     private Long cinemaHallId;
     // Use a plain string schema so Swagger keeps the example without a time zone.
     @NotNull
+    @Future
     @Schema(implementation = String.class,
             description = "Session start date and time (yyyy-MM-ddTHH:mm)",
             example = "2030-01-15T19:30")

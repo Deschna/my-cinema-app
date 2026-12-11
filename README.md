@@ -11,7 +11,8 @@ This project is intended for local demonstration only.
 - `GET: /movies` - for USER and ADMIN, to get all available movies
 - `POST: /movies` - for ADMIN, to create a movie
 - `GET: /movie-sessions` - for ADMIN, to list all movie sessions
-- `GET: /movie-sessions/available` - for USER and ADMIN, to get all available movie sessions (depends on show time)
+- `GET: /movie-sessions/available` - for USER and ADMIN, to find sessions available for purchase
+  by movie and date (today by default)
 - `POST: /movie-sessions` - for ADMIN, to create a movie session based on the movie, the cinema hall and the showtime
 - `PUT,DELETE: /movie-sessions/{id}` - for ADMIN, to update or delete a movie session by its ID
 - `POST: /shopping-carts/movie-sessions` - for USER, to add a ticket for a movie session to the user's cart

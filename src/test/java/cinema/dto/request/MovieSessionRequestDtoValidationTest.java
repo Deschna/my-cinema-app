@@ -3,6 +3,7 @@ package cinema.dto.request;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import java.time.LocalDateTime;
 import java.util.Set;
 import javax.validation.ConstraintViolation;
 import org.junit.jupiter.api.AfterAll;
@@ -42,14 +43,26 @@ class MovieSessionRequestDtoValidationTest {
     @Test
     void acceptsValidRequest() throws JsonProcessingException {
         assertTrue(VALIDATION.validateJson(
-                "{\"movieId\":1,\"cinemaHallId\":2,"
-                        + "\"showTime\":\"2026-10-13T18:30:00\"}",
+                requestWithShowTime(LocalDateTime.now().plusDays(1)),
                 MovieSessionRequestDto.class
         ).isEmpty());
+    }
+
+    @Test
+    void rejectsPastShowTime() throws JsonProcessingException {
+        Set<ConstraintViolation<MovieSessionRequestDto>> violations = VALIDATION.validateJson(
+                requestWithShowTime(LocalDateTime.now().minusDays(1)),
+                MovieSessionRequestDto.class
+        );
+        VALIDATION.assertViolationOnProperty(violations, "showTime");
     }
 
     @AfterAll
     static void closeValidationFixture() {
         VALIDATION.close();
+    }
+
+    private static String requestWithShowTime(LocalDateTime showTime) {
+        return "{\"movieId\":1,\"cinemaHallId\":2,\"showTime\":\"" + showTime + "\"}";
     }
 }

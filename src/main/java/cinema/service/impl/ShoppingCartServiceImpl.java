@@ -35,7 +35,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     public Ticket addTicket(Long movieSessionId, User user) {
         // Lock the cart before the session to avoid deadlocks with checkout.
         final ShoppingCart shoppingCart = shoppingCartDao.getByUserForUpdate(user);
-        MovieSession movieSession = movieSessionService.getForUpdate(movieSessionId);
+        MovieSession movieSession = movieSessionService.getForSale(movieSessionId);
         Ticket ticket = new Ticket();
         ticket.setMovieSession(movieSession);
         ticket.setUser(user);

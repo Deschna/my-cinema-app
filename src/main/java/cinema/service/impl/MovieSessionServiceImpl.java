@@ -4,12 +4,14 @@ import cinema.dao.MovieSessionDao;
 import cinema.exception.InsufficientAvailableTicketsException;
 import cinema.exception.MovieSessionInUseException;
 import cinema.exception.ResourceNotFoundException;
+import cinema.exception.TicketSalesClosedException;
 import cinema.model.CinemaHall;
 import cinema.model.Movie;
 import cinema.model.MovieSession;
 import cinema.service.CinemaHallService;
 import cinema.service.MovieService;
 import cinema.service.MovieSessionService;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,13 +25,16 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     private final MovieSessionDao movieSessionDao;
     private final MovieService movieService;
     private final CinemaHallService cinemaHallService;
+    private final Clock clock;
 
     public MovieSessionServiceImpl(MovieSessionDao movieSessionDao,
                                    MovieService movieService,
-                                   CinemaHallService cinemaHallService) {
+                                   CinemaHallService cinemaHallService,
+                                   Clock clock) {
         this.movieSessionDao = movieSessionDao;
         this.movieService = movieService;
         this.cinemaHallService = cinemaHallService;
+        this.clock = clock;
     }
 
     @Override
@@ -41,7 +46,9 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     @Override
     @Transactional(readOnly = true)
     public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
-        return movieSessionDao.findAvailableSessions(movieId, date);
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDate showDate = date == null ? now.toLocalDate() : date;
+        return movieSessionDao.findAvailableSessions(movieId, showDate, now);
     }
 
     @Override
@@ -59,6 +66,11 @@ public class MovieSessionServiceImpl implements MovieSessionService {
             if (ticketQuantitiesBySession.get(sessionId) > remaining) {
                 throw new InsufficientAvailableTicketsException(sessionId);
             }
+        }
+        // A session can start while checkout waits for another session lock.
+        LocalDateTime now = LocalDateTime.now(clock);
+        for (Long sessionId : sessionIds) {
+            checkSalesOpen(get(sessionId), now);
         }
     }
 
@@ -81,9 +93,11 @@ public class MovieSessionServiceImpl implements MovieSessionService {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public MovieSession getForUpdate(Long id) {
+    public MovieSession getForSale(Long id) {
         lockSession(id);
-        return get(id);
+        MovieSession session = get(id);
+        checkSalesOpen(session, LocalDateTime.now(clock));
+        return session;
     }
 
     @Override
@@ -114,6 +128,12 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     private void lockSession(Long id) {
         if (!movieSessionDao.lockById(id)) {
             throw new ResourceNotFoundException("MovieSession not found by id: " + id);
+        }
+    }
+
+    private void checkSalesOpen(MovieSession session, LocalDateTime now) {
+        if (!session.getShowTime().isAfter(now)) {
+            throw new TicketSalesClosedException(session.getId());
         }
     }
 }

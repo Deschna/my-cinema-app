@@ -9,14 +9,15 @@ import java.util.Map;
 public interface MovieSessionService {
     List<MovieSession> getAll();
 
+    // Uses today's date when date is null.
     List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
 
     MovieSession create(Long movieId, Long cinemaHallId, LocalDateTime showTime);
 
     MovieSession get(Long id);
 
-    // Requires a caller transaction, which holds the lock until it ends.
-    MovieSession getForUpdate(Long id);
+    // Locks the session in the caller's transaction and checks whether sales are open.
+    MovieSession getForSale(Long id);
 
     // Must run in the transaction that records the purchase.
     void validateTicketAvailability(Map<Long, Long> ticketQuantitiesBySession);

@@ -1,6 +1,7 @@
 package cinema.controller.validation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -51,6 +52,7 @@ class MovieSessionControllerParameterValidationTest {
                             .param("date", "13.10.2026"))
                     .andExpect(status().isOk());
             assertEquals(1, service.findCallCount());
+            assertEquals(LocalDate.of(2026, 10, 13), service.lastDate);
 
             MvcResult invalidDate = mockMvc.perform(get("/movie-sessions/available")
                             .param("movieId", "1")
@@ -68,12 +70,11 @@ class MovieSessionControllerParameterValidationTest {
             );
             assertEquals(1, service.findCallCount());
 
-            MvcResult missingDate = mockMvc.perform(get("/movie-sessions/available")
-                            .param("movieId", "1"))
+            MvcResult missingMovieId = mockMvc.perform(get("/movie-sessions/available"))
                     .andExpect(status().isBadRequest())
                     .andReturn();
             JsonNode missingParameterError = OBJECT_MAPPER.readTree(
-                    missingDate.getResponse().getContentAsByteArray()
+                    missingMovieId.getResponse().getContentAsByteArray()
             );
             assertEquals(
                     "INVALID_REQUEST_PARAMETER",
@@ -81,9 +82,14 @@ class MovieSessionControllerParameterValidationTest {
             );
             assertEquals(
                     "Required request parameter is missing",
-                    missingParameterError.path("fieldErrors").path("date").get(0).asText()
+                    missingParameterError.path("fieldErrors").path("movieId").get(0).asText()
             );
             assertEquals(1, service.findCallCount());
+
+            mockMvc.perform(get("/movie-sessions/available").param("movieId", "1"))
+                    .andExpect(status().isOk());
+            assertEquals(2, service.findCallCount());
+            assertNull(service.lastDate);
 
             mockMvc.perform(put("/movie-sessions/0")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -121,11 +127,12 @@ class MovieSessionControllerParameterValidationTest {
 
     private static String validMovieSessionJson() {
         return "{\"movieId\":1,\"cinemaHallId\":1,"
-                + "\"showTime\":\"2026-10-13T18:30:00\"}";
+                + "\"showTime\":\"" + LocalDateTime.now().plusDays(1) + "\"}";
     }
 
     private static final class CountingMovieSessionService implements MovieSessionService {
         private int findCalls;
+        private LocalDate lastDate;
         private int updateCalls;
         private int deleteCalls;
 
@@ -137,6 +144,7 @@ class MovieSessionControllerParameterValidationTest {
         @Override
         public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
             findCalls++;
+            lastDate = date;
             return List.of();
         }
 
@@ -156,7 +164,7 @@ class MovieSessionControllerParameterValidationTest {
         }
 
         @Override
-        public MovieSession getForUpdate(Long id) {
+        public MovieSession getForSale(Long id) {
             throw new UnsupportedOperationException();
         }
 
