@@ -5,7 +5,7 @@ import java.util.List;
 
 public class OrderResponseDto {
     private Long id;
-    private List<Long> ticketIds;
+    private List<TicketResponseDto> tickets;
     private Long userId;
     private LocalDateTime orderTime;
 
@@ -17,12 +17,12 @@ public class OrderResponseDto {
         this.id = id;
     }
 
-    public List<Long> getTicketIds() {
-        return ticketIds;
+    public List<TicketResponseDto> getTickets() {
+        return tickets;
     }
 
-    public void setTicketIds(List<Long> ticketIds) {
-        this.ticketIds = ticketIds;
+    public void setTickets(List<TicketResponseDto> tickets) {
+        this.tickets = tickets;
     }
 
     public Long getUserId() {
