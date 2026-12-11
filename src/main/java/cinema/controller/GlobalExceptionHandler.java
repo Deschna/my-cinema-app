@@ -10,6 +10,7 @@ import cinema.exception.MovieSessionInUseException;
 import cinema.exception.MovieSessionLockConflictException;
 import cinema.exception.ResourceNotFoundException;
 import cinema.exception.ResourceReferencedException;
+import cinema.exception.TicketSalesClosedException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -222,6 +223,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ApiErrorCode.INSUFFICIENT_CAPACITY,
                 "Not enough tickets are available for movie session with ID "
                         + ex.getMovieSessionId(),
+                request,
+                Map.of()
+        );
+        return new ResponseEntity<>(body, status);
+    }
+
+    @ExceptionHandler(TicketSalesClosedException.class)
+    public ResponseEntity<ApiErrorResponse> handleTicketSalesClosed(
+            TicketSalesClosedException ex, WebRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        ApiErrorResponse body = createErrorResponse(
+                status,
+                ApiErrorCode.TICKET_SALES_CLOSED,
+                "Ticket sales are closed for movie session with ID " + ex.getMovieSessionId(),
                 request,
                 Map.of()
         );

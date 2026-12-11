@@ -1,6 +1,7 @@
 package cinema.config;
 
 import cinema.security.BCryptLengthLimitedPasswordEncoder;
+import java.time.Clock;
 import java.util.Properties;
 import javax.sql.DataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
@@ -60,6 +61,11 @@ public class RootConfig {
     @Bean
     public HibernateTransactionManager transactionManager(SessionFactory sessionFactory) {
         return new HibernateTransactionManager(sessionFactory);
+    }
+
+    @Bean
+    public Clock cinemaClock() {
+        return Clock.systemDefaultZone();
     }
 
     @Bean

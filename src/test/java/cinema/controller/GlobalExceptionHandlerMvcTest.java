@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cinema.config.WebConfig;
+import cinema.exception.TicketSalesClosedException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
@@ -217,6 +218,21 @@ class GlobalExceptionHandlerMvcTest {
         );
     }
 
+    @Test
+    void returnsConflictWhenTicketSalesAreClosed() throws Exception {
+        MvcResult result = MOCK_MVC.perform(get("/sales-closed"))
+                .andExpect(status().isConflict())
+                .andReturn();
+
+        assertErrorResponse(
+                responseBody(result),
+                409,
+                "TICKET_SALES_CLOSED",
+                "Ticket sales are closed for movie session with ID 7",
+                "/sales-closed"
+        );
+    }
+
     @AfterAll
     static void closeValidatorFactory() {
         VALIDATOR.destroy();
@@ -267,6 +283,11 @@ class GlobalExceptionHandlerMvcTest {
         @GetMapping("/framework-write-failure")
         public void frameworkWriteFailure() {
             throw new HttpMessageNotWritableException("Test-only write failure");
+        }
+
+        @GetMapping("/sales-closed")
+        public void salesClosed() {
+            throw new TicketSalesClosedException(7L);
         }
     }
 

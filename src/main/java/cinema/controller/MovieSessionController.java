@@ -60,12 +60,13 @@ public class MovieSessionController {
     }
 
     @GetMapping("/available")
-    @Operation(summary = "Find sessions by movie and date (USER / ADMIN)")
+    @Operation(summary = "Find sessions available for purchase by movie and date (USER / ADMIN)")
     public List<MovieSessionResponseDto> findAvailableSessions(
             @RequestParam @Positive
             @Parameter(description = "Movie ID from GET /movies", example = "1") Long movieId,
-            @RequestParam
-            @Parameter(description = "Date in " + DateTimePatternUtil.DATE_PATTERN + " format",
+            @RequestParam(required = false)
+            @Parameter(description = "Date in " + DateTimePatternUtil.DATE_PATTERN
+                    + " format. If omitted, uses today's date.",
                     schema = @Schema(implementation = String.class))
             @DateTimeFormat(pattern = DateTimePatternUtil.DATE_PATTERN)
             LocalDate date) {

@@ -2,6 +2,7 @@ package cinema.dao;
 
 import cinema.model.MovieSession;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,7 +24,7 @@ public interface MovieSessionDao {
     // Includes tickets in shopping carts as well as sold tickets.
     boolean hasAnyTickets(Long id);
 
-    List<MovieSession> findAvailableSessions(Long movieId, LocalDate date);
+    List<MovieSession> findAvailableSessions(Long movieId, LocalDate date, LocalDateTime now);
 
     boolean deleteWithLockAndFlush(Long id);
 }

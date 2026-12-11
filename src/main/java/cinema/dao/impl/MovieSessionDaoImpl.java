@@ -7,6 +7,7 @@ import cinema.exception.DataProcessingException;
 import cinema.exception.MovieSessionLockConflictException;
 import cinema.model.MovieSession;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
@@ -77,13 +78,23 @@ public class MovieSessionDaoImpl extends AbstractDao<MovieSession> implements Mo
     }
 
     @Override
-    public List<MovieSession> findAvailableSessions(Long movieId, LocalDate date) {
+    public List<MovieSession> findAvailableSessions(
+            Long movieId, LocalDate date, LocalDateTime now) {
         try {
-            Query<MovieSession> getAvailableSessions = factory.getCurrentSession().createQuery(
-                    "FROM MovieSession ms WHERE ms.movie.id = :id "
-                            + "AND DATE_FORMAT(showTime, '%Y-%m-%d') = :date", MovieSession.class);
+            Query<MovieSession> getAvailableSessions = factory.getCurrentSession().createQuery("""
+                    FROM MovieSession ms
+                    WHERE ms.movie.id = :id
+                    AND DATE_FORMAT(ms.showTime, '%Y-%m-%d') = :date
+                    AND ms.showTime > :now
+                    AND ms.cinemaHall.capacity > (
+                        SELECT count(t.id) FROM Order o JOIN o.tickets t
+                        WHERE t.movieSession.id = ms.id
+                    )
+                    ORDER BY ms.showTime, ms.id
+                    """, MovieSession.class);
             getAvailableSessions.setParameter("id", movieId);
             getAvailableSessions.setParameter("date", date.toString());
+            getAvailableSessions.setParameter("now", now);
             return getAvailableSessions.getResultList();
         } catch (Exception e) {
             throw new DataProcessingException("Error during search operation for MovieSession"
