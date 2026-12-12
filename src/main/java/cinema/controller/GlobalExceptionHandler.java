@@ -11,6 +11,7 @@ import cinema.exception.MovieSessionLockConflictException;
 import cinema.exception.ResourceNotFoundException;
 import cinema.exception.ResourceReferencedException;
 import cinema.exception.TicketSalesClosedException;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,6 +46,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final String INVALID_PARAMETER_MESSAGE = "Request parameters are invalid";
     private static final String INTERNAL_ERROR_MESSAGE = "An unexpected error occurred";
     private static final String GLOBAL_ERROR_KEY = "request";
+    private final Clock clock;
+
+    public GlobalExceptionHandler(Clock clock) {
+        this.clock = clock;
+    }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
@@ -338,13 +344,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return super.handleExceptionInternal(ex, errorResponse, headers, status, request);
     }
 
-    private static ApiErrorResponse createErrorResponse(
+    private ApiErrorResponse createErrorResponse(
             HttpStatus status,
             ApiErrorCode code,
             String message,
             WebRequest request,
             Map<String, List<String>> fieldErrors) {
         return new ApiErrorResponse(
+                clock.instant(),
                 status.value(),
                 code,
                 message,
