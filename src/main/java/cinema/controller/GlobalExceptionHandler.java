@@ -170,7 +170,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ApiErrorResponse body = createErrorResponse(
                 status,
                 ApiErrorCode.RESOURCE_NOT_FOUND,
-                "Requested resource was not found",
+                ex.getMessage(),
                 request,
                 Map.of()
         );
