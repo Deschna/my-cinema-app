@@ -8,6 +8,7 @@ import cinema.model.User;
 import cinema.service.MovieSessionService;
 import cinema.service.OrderService;
 import cinema.service.ShoppingCartService;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,12 +23,14 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDao orderDao;
     private final ShoppingCartService shoppingCartService;
     private final MovieSessionService movieSessionService;
+    private final Clock clock;
 
     public OrderServiceImpl(OrderDao orderDao, ShoppingCartService shoppingCartService,
-                            MovieSessionService movieSessionService) {
+                            MovieSessionService movieSessionService, Clock clock) {
         this.orderDao = orderDao;
         this.shoppingCartService = shoppingCartService;
         this.movieSessionService = movieSessionService;
+        this.clock = clock;
     }
 
     @Override
@@ -44,7 +47,7 @@ public class OrderServiceImpl implements OrderService {
                         Collectors.counting()));
         movieSessionService.validateTicketAvailability(ticketQuantitiesBySession);
         Order order = new Order();
-        order.setOrderTime(LocalDateTime.now());
+        order.setOrderTime(LocalDateTime.now(clock));
         // Reusing the cart's Hibernate collection can remove its ticket links on flush.
         order.setTickets(new ArrayList<>(shoppingCart.getTickets()));
         order.setUser(shoppingCart.getUser());

@@ -1,5 +1,6 @@
 package cinema.config;
 
+import java.time.Clock;
 import javax.validation.Validator;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +21,12 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 @ComponentScan(basePackages = "cinema.controller")
 @Import(OpenApiConfig.class)
 public class WebConfig implements WebMvcConfigurer {
+    private final Clock clock;
+
+    public WebConfig(Clock clock) {
+        this.clock = clock;
+    }
+
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addRedirectViewController("/", "/swagger-ui.html");
@@ -55,6 +62,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Bean
     public LocalValidatorFactoryBean validator() {
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
+        validator.setConfigurationInitializer(config -> config.clockProvider(() -> clock));
         validator.setMessageInterpolator(new ParameterMessageInterpolator());
         return validator;
     }

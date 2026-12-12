@@ -17,12 +17,12 @@ public final class ApiErrorResponse {
     private final String path;
     private final Map<String, List<String>> fieldErrors;
 
-    public ApiErrorResponse(int status, ApiErrorCode code, String message, String path,
-                            Map<String, List<String>> fieldErrors) {
+    public ApiErrorResponse(Instant timestamp, int status, ApiErrorCode code, String message,
+                            String path, Map<String, List<String>> fieldErrors) {
         if (status < 400 || status > 599) {
             throw new IllegalArgumentException("Error status must be between 400 and 599");
         }
-        this.timestamp = Instant.now().toString();
+        this.timestamp = timestamp.toString();
         this.status = status;
         this.code = Objects.requireNonNull(code);
         this.message = Objects.requireNonNull(message);
