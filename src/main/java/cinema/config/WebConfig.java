@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import javax.validation.Validator;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.springframework.context.annotation.Bean;
@@ -14,19 +15,21 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.lang.NonNull;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.DelegatingWebMvcConfiguration;
 import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.FixedLocaleResolver;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 @Configuration
-@EnableWebMvc
 @ComponentScan(basePackages = "cinema.controller")
-@Import(OpenApiConfig.class)
+@Import({WebConfig.MvcInfrastructure.class, OpenApiConfig.class})
 public class WebConfig implements WebMvcConfigurer {
     private final Clock clock;
 
@@ -98,5 +101,15 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public org.springframework.validation.Validator getValidator() {
         return validator();
+    }
+
+    @Configuration
+    public static class MvcInfrastructure extends DelegatingWebMvcConfiguration {
+        @Bean
+        @Override
+        @NonNull
+        public LocaleResolver localeResolver() {
+            return new FixedLocaleResolver(Locale.ENGLISH);
+        }
     }
 }
