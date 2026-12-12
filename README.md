@@ -30,17 +30,18 @@ by OpenAI Codex using Swagger UI.
 
 ## Getting Started
 - Clone this repository: `git clone https://github.com/Deschna/my-cinema-app.git`
-- Create a MySQL database and configure `config/db.properties`; to use another file, set
-  `CINEMA_DB_PROPERTIES_FILE` to its absolute path. By default, every startup resets application
-  data and initializes the USER and ADMIN roles and the local administrator `admin@i.ua` /
-  `admin123`. To preserve data, change `hibernate.hbm2ddl.auto` from `create` to `validate` after
-  the first successful startup
-- Run the complete build and test gate with `mvn verify`
-- Read individual test results in `target/surefire-reports`
-- Find the packaged application at `target/my-cinema-app-1.0-SNAPSHOT.war`
+- Create an empty MySQL database and configure `config/db.properties`; to use another file, set
+  `CINEMA_DB_PROPERTIES_FILE` to its absolute path in Tomcat's environment or IDE run configuration.
+  By default, `config/db.properties` is resolved relative to Tomcat's working directory. For the
+  first startup, set `hibernate.hbm2ddl.auto` to `create`; this recreates the application tables
+  and initializes the USER and ADMIN roles and the local administrator `admin@i.ua` / `admin123`.
+  To preserve data, change `hibernate.hbm2ddl.auto` from `create` to `validate` after the first
+  successful startup
+- Run the build with `mvn verify` from the repository root. The project currently has no automated tests.
+- Find the packaged application at `target/my-cinema-app.war`
 - Deploy the WAR file to a Servlet 4-compatible container, such as Tomcat 9
 - With the default Tomcat settings and generated WAR name, open
-  `http://localhost:8080/my-cinema-app-1.0-SNAPSHOT`
+  `http://localhost:8080/my-cinema-app`
 
 ### Using Postman or another HTTP client
 
