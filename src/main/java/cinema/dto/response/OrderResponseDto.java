@@ -1,5 +1,6 @@
 package cinema.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -7,6 +8,7 @@ public class OrderResponseDto {
     private Long id;
     private List<TicketResponseDto> tickets;
     private Long userId;
+    @Schema(implementation = String.class, example = "2030-01-15T18:45:00")
     private LocalDateTime orderTime;
 
     public Long getId() {

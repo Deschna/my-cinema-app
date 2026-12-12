@@ -1,6 +1,6 @@
 package cinema.dto.response;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
 public record TicketResponseDto(
@@ -9,5 +9,6 @@ public record TicketResponseDto(
         Long movieId,
         String movieTitle,
         Long cinemaHallId,
-        @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime showTime) {
+        @Schema(implementation = String.class, example = "2030-01-15T19:30:00")
+        LocalDateTime showTime) {
 }

@@ -5,7 +5,6 @@ import cinema.dto.request.MovieSessionRequestDto;
 import cinema.dto.response.MovieSessionResponseDto;
 import cinema.model.MovieSession;
 import cinema.service.MovieSessionService;
-import cinema.util.DateTimePatternUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -65,10 +64,9 @@ public class MovieSessionController {
             @RequestParam @Positive
             @Parameter(description = "Movie ID from GET /movies", example = "1") Long movieId,
             @RequestParam(required = false)
-            @Parameter(description = "Date in " + DateTimePatternUtil.DATE_PATTERN
-                    + " format. If omitted, uses today's date.",
-                    schema = @Schema(implementation = String.class))
-            @DateTimeFormat(pattern = DateTimePatternUtil.DATE_PATTERN)
+            @Parameter(description = "ISO date (yyyy-MM-dd). If omitted, uses today's date.",
+                    schema = @Schema(type = "string", format = "date"))
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate date) {
         return movieSessionService.findAvailableSessions(movieId, date)
                 .stream()
