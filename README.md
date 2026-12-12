@@ -30,9 +30,10 @@ by OpenAI Codex using Swagger UI.
 
 ## Getting Started
 - Clone this repository: `git clone https://github.com/Deschna/my-cinema-app.git`
-- Create an empty MySQL database and configure `config/db.properties`; to use another file, set
-  `CINEMA_DB_PROPERTIES_FILE` to its absolute path in Tomcat's environment or IDE run configuration.
-  By default, `config/db.properties` is resolved relative to Tomcat's working directory. For the
+- Create an empty MySQL database and configure the URL, user and password in
+  `src/main/resources/db.properties`. This file is included in Git and packaged into the WAR.
+  Do not commit real credentials or publish a WAR built with them.
+  Rebuild and redeploy after changing it. For the
   first startup, set `hibernate.hbm2ddl.auto` to `create`; this recreates the application tables
   and initializes the USER and ADMIN roles and the local administrator `admin@i.ua` / `admin123`.
   To preserve data, change `hibernate.hbm2ddl.auto` from `create` to `validate` after the first

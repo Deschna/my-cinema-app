@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
 @EnableTransactionManagement
-@PropertySource("file:${CINEMA_DB_PROPERTIES_FILE:config/db.properties}")
+@PropertySource("classpath:db.properties")
 @ComponentScan(basePackages = {
         "cinema.dao",
         "cinema.security",
