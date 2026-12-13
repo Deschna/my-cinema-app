@@ -26,7 +26,7 @@ public class MovieServiceImpl implements MovieService {
     @Transactional(readOnly = true)
     public Movie get(Long id) {
         return movieDao.get(id).orElseThrow(
-                () -> new ResourceNotFoundException("Movie not found by id: " + id));
+                () -> new ResourceNotFoundException("Movie not found by ID: " + id));
     }
 
     @Override

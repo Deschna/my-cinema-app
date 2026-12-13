@@ -1,9 +1,11 @@
 package cinema.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 public class ShoppingCartResponseDto {
-    private Long userId;
+    @Schema(example = "1")
+    private Long id;
     private List<TicketResponseDto> tickets;
 
     public List<TicketResponseDto> getTickets() {
@@ -14,11 +16,11 @@ public class ShoppingCartResponseDto {
         this.tickets = tickets;
     }
 
-    public Long getUserId() {
-        return userId;
+    public Long getId() {
+        return id;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public void setId(Long id) {
+        this.id = id;
     }
 }

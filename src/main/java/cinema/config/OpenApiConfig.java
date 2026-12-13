@@ -1,10 +1,16 @@
 package cinema.config;
 
+import cinema.dto.response.ApiErrorResponse;
+import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.tags.Tag;
@@ -88,6 +94,25 @@ public class OpenApiConfig {
     }
 
     @Bean
+    public OpenApiCustomiser apiErrorResponses() {
+        return openApi -> {
+            Components components = openApi.getComponents();
+            ModelConverters.getInstance().read(ApiErrorResponse.class)
+                    .forEach(components::addSchemas);
+            MediaType json = new MediaType().schema(
+                    new Schema<>().$ref("#/components/schemas/ApiErrorResponse"));
+            components.addResponses("ApiError", new ApiResponse().description("Request failed")
+                    .content(new Content().addMediaType("application/json", json)));
+            openApi.getPaths().values().forEach(path -> path.readOperations().forEach(operation -> {
+                operation.getResponses().addApiResponse("406",
+                        new ApiResponse().description("No acceptable response format"));
+                operation.getResponses().addApiResponse("default",
+                        new ApiResponse().$ref("#/components/responses/ApiError"));
+            }));
+        };
+    }
+
+    @Bean
     public OpenApiCustomiser csrfSecurityRequirements() {
         return openApi -> {
             Paths paths = openApi.getPaths();
@@ -154,8 +179,7 @@ public class OpenApiConfig {
                         .addSecuritySchemes(CSRF_TOKEN_SCHEME,
                                 new SecurityScheme().type(SecurityScheme.Type.APIKEY)
                                         .in(SecurityScheme.In.HEADER).name("X-CSRF-TOKEN")
-                                        .description("Enter the token from **GET /csrf**.  \n"
-                                                + "**Header:** X-CSRF-TOKEN")))
+                                        .description("Paste the token returned by GET /csrf.")))
                 .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH_SCHEME));
     }
 

@@ -126,7 +126,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             @NonNull WebRequest request) {
         Map<String, List<String>> fieldErrors = Map.of(
                 ex.getParameterName(),
-                List.of("Required request parameter is missing")
+                List.of("is required")
         );
         ApiErrorResponse body = createErrorResponse(
                 status,
@@ -150,7 +150,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 : ex.getPropertyName();
         Map<String, List<String>> fieldErrors = Map.of(
                 Objects.requireNonNullElse(field, GLOBAL_ERROR_KEY),
-                List.of("Value has an invalid type or format")
+                List.of("has an invalid type or format")
         );
         ApiErrorResponse body = createErrorResponse(
                 status,
@@ -268,7 +268,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ApiErrorResponse body = createErrorResponse(
                 status,
                 ApiErrorCode.CART_LOCK_CONFLICT,
-                "Shopping cart is busy. Try again.",
+                "Shopping cart is busy, try again later",
                 request,
                 Map.of()
         );
@@ -281,7 +281,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ApiErrorResponse body = createErrorResponse(
                 status,
                 ApiErrorCode.SESSION_LOCK_CONFLICT,
-                "Movie session is busy. Try again.",
+                "Movie session is busy, try again later",
                 request,
                 Map.of()
         );
@@ -385,7 +385,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static String defaultMessage(DefaultMessageSourceResolvable error) {
-        return Objects.requireNonNullElse(error.getDefaultMessage(), "Invalid value");
+        return Objects.requireNonNullElse(error.getDefaultMessage(), "is invalid");
     }
 
     private static void addFieldError(

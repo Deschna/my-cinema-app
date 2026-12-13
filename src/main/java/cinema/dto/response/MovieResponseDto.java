@@ -1,8 +1,13 @@
 package cinema.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class MovieResponseDto {
+    @Schema(example = "1")
     private Long id;
+    @Schema(example = "Interstellar")
     private String title;
+    @Schema(nullable = true, example = "A crew travels beyond Earth in search of a new home.")
     private String description;
 
     public Long getId() {

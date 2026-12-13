@@ -5,8 +5,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderResponseDto {
+    @Schema(example = "1")
     private Long id;
     private List<TicketResponseDto> tickets;
+    @Schema(example = "1")
     private Long userId;
     @Schema(implementation = String.class, example = "2030-01-15T18:45:00")
     private LocalDateTime orderTime;

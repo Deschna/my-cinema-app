@@ -10,7 +10,7 @@ public class MovieSessionMapper
     @Override
     public MovieSessionResponseDto mapToDto(MovieSession movieSession) {
         MovieSessionResponseDto responseDto = new MovieSessionResponseDto();
-        responseDto.setMovieSessionId(movieSession.getId());
+        responseDto.setId(movieSession.getId());
         responseDto.setCinemaHallId(movieSession.getCinemaHall().getId());
         responseDto.setMovieId(movieSession.getMovie().getId());
         responseDto.setMovieTitle(movieSession.getMovie().getTitle());

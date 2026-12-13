@@ -88,7 +88,7 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     @Transactional(readOnly = true)
     public MovieSession get(Long id) {
         return movieSessionDao.get(id).orElseThrow(
-                () -> new ResourceNotFoundException("MovieSession not found by id: " + id));
+                () -> new ResourceNotFoundException("Movie session not found by ID: " + id));
     }
 
     @Override
@@ -121,13 +121,13 @@ public class MovieSessionServiceImpl implements MovieSessionService {
     @Transactional
     public void delete(Long id) {
         if (!movieSessionDao.deleteWithLockAndFlush(id)) {
-            throw new ResourceNotFoundException("MovieSession not found by id: " + id);
+            throw new ResourceNotFoundException("Movie session not found by ID: " + id);
         }
     }
 
     private void lockSession(Long id) {
         if (!movieSessionDao.lockById(id)) {
-            throw new ResourceNotFoundException("MovieSession not found by id: " + id);
+            throw new ResourceNotFoundException("Movie session not found by ID: " + id);
         }
     }
 

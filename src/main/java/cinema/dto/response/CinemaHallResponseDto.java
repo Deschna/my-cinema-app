@@ -1,8 +1,13 @@
 package cinema.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class CinemaHallResponseDto {
+    @Schema(example = "1")
     private Long id;
+    @Schema(example = "48")
     private int capacity;
+    @Schema(nullable = true, example = "Main hall")
     private String description;
 
     public Long getId() {
