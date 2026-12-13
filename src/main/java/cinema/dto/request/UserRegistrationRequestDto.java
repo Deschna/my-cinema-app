@@ -10,12 +10,12 @@ import javax.validation.constraints.Size;
 @FieldsMatch(
         field = "password",
         matchingField = "repeatPassword",
-        message = "Passwords do not match!"
+        message = "must match password"
 )
 public class UserRegistrationRequestDto {
     @NotBlank
     @EmailFormat
-    @Schema(example = "viewer@example.com")
+    @Schema(format = "email", example = "viewer@example.com")
     private String email;
     @NotBlank
     @Size(min = 8, max = 40)

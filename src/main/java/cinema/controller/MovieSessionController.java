@@ -14,6 +14,7 @@ import java.util.List;
 import javax.validation.Valid;
 import javax.validation.constraints.Positive;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -43,7 +45,8 @@ public class MovieSessionController {
     }
 
     @PostMapping
-    @Operation(summary = "Schedule a movie session (ADMIN)")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "(ADMIN) Schedule a movie session")
     public MovieSessionResponseDto add(@RequestBody @Valid MovieSessionRequestDto requestDto) {
         MovieSession movieSession = movieSessionService.create(
                 requestDto.getMovieId(), requestDto.getCinemaHallId(), requestDto.getShowTime());
@@ -51,7 +54,7 @@ public class MovieSessionController {
     }
 
     @GetMapping
-    @Operation(summary = "List all movie sessions (ADMIN)")
+    @Operation(summary = "(ADMIN) List all movie sessions")
     public List<MovieSessionResponseDto> getAll() {
         return movieSessionService.getAll().stream()
                 .map(movieSessionResponseDtoMapper::mapToDto)
@@ -59,13 +62,13 @@ public class MovieSessionController {
     }
 
     @GetMapping("/available")
-    @Operation(summary = "Find sessions available for purchase by movie and date (USER / ADMIN)")
+    @Operation(summary = "(USER / ADMIN) Find available sessions by movie and date")
     public List<MovieSessionResponseDto> findAvailableSessions(
             @RequestParam @Positive
-            @Parameter(description = "Movie ID from GET /movies", example = "1") Long movieId,
+            @Parameter(example = "1", schema = @Schema(minimum = "1")) Long movieId,
             @RequestParam(required = false)
-            @Parameter(description = "ISO date (yyyy-MM-dd). If omitted, uses today's date.",
-                    schema = @Schema(type = "string", format = "date"))
+            @Parameter(description = "Defaults to today.",
+                    example = "2030-01-15", schema = @Schema(type = "string", format = "date"))
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate date) {
         return movieSessionService.findAvailableSessions(movieId, date)
@@ -75,17 +78,22 @@ public class MovieSessionController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update a movie session (ADMIN)")
-    public MovieSessionResponseDto update(@PathVariable @Positive Long id,
-                                          @RequestBody @Valid MovieSessionRequestDto requestDto) {
+    @Operation(summary = "(ADMIN) Update a movie session")
+    public MovieSessionResponseDto update(
+            @PathVariable @Positive
+            @Parameter(example = "1", schema = @Schema(minimum = "1")) Long id,
+            @RequestBody @Valid MovieSessionRequestDto requestDto) {
         MovieSession movieSession = movieSessionService.update(id, requestDto.getMovieId(),
                 requestDto.getCinemaHallId(), requestDto.getShowTime());
         return movieSessionResponseDtoMapper.mapToDto(movieSession);
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete a movie session (ADMIN)")
-    public void delete(@PathVariable @Positive Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "(ADMIN) Delete a movie session")
+    public void delete(
+            @PathVariable @Positive
+            @Parameter(example = "1", schema = @Schema(minimum = "1")) Long id) {
         movieSessionService.delete(id);
     }
 }

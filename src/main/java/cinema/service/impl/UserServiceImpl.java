@@ -30,7 +30,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public User get(Long id) {
         return userDao.get(id).orElseThrow(
-                () -> new ResourceNotFoundException("User not found by id: " + id));
+                () -> new ResourceNotFoundException("User not found by ID: " + id));
     }
 
     @Override

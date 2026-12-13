@@ -1,5 +1,6 @@
 package cinema.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -10,11 +11,17 @@ import java.util.Objects;
 // Getters are used by Jackson during JSON serialization.
 @SuppressWarnings("unused")
 public final class ApiErrorResponse {
+    @Schema(format = "date-time", example = "2030-01-15T18:45:00Z")
     private final String timestamp;
+    @Schema(minimum = "400", maximum = "599", example = "400")
     private final int status;
+    @Schema(example = "VALIDATION_ERROR")
     private final ApiErrorCode code;
+    @Schema(example = "Request validation failed")
     private final String message;
+    @Schema(example = "/movies")
     private final String path;
+    @Schema(example = "{\"title\":[\"must not be blank\"]}")
     private final Map<String, List<String>> fieldErrors;
 
     public ApiErrorResponse(Instant timestamp, int status, ApiErrorCode code, String message,

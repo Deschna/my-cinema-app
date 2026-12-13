@@ -32,7 +32,7 @@ public class UserController {
     }
 
     @GetMapping("/by-email")
-    @Operation(summary = "Find a user by email (ADMIN)")
+    @Operation(summary = "(ADMIN) Find a user by email")
     public UserResponseDto findByEmail(@RequestParam @NotBlank @EmailFormat
                                       @Parameter(example = "viewer@example.com") String email) {
         User user = userService.findByEmail(email).orElseThrow(

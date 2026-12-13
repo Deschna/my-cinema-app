@@ -26,7 +26,7 @@ public class CinemaHallServiceImpl implements CinemaHallService {
     @Transactional(readOnly = true)
     public CinemaHall get(Long id) {
         return cinemaHallDao.get(id).orElseThrow(
-                () -> new ResourceNotFoundException("CinemaHall not found by id: " + id));
+                () -> new ResourceNotFoundException("Cinema hall not found by ID: " + id));
     }
 
     @Override

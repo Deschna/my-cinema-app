@@ -16,7 +16,7 @@ public class ShoppingCartMapper implements
     @Override
     public ShoppingCartResponseDto mapToDto(ShoppingCart shoppingCart) {
         ShoppingCartResponseDto responseDto = new ShoppingCartResponseDto();
-        responseDto.setUserId(shoppingCart.getUser().getId());
+        responseDto.setId(shoppingCart.getId());
         responseDto.setTickets(shoppingCart.getTickets()
                 .stream()
                 .map(ticketMapper::mapToDto)

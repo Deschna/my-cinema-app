@@ -10,7 +10,7 @@ public class MovieRequestDto {
     @Schema(example = "Interstellar")
     private String title;
     @Size(max = 200)
-    @Schema(example = "A crew travels beyond Earth in search of a new home.")
+    @Schema(nullable = true, example = "A crew travels beyond Earth in search of a new home.")
     private String description;
 
     public String getTitle() {

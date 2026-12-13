@@ -90,10 +90,10 @@ public class SecurityConfig {
                         .requestMatchers(antMatcher(HttpMethod.POST, "/orders/complete"))
                         .hasRole("USER")
                         .requestMatchers(
-                                antMatcher(HttpMethod.POST, "/shopping-carts/movie-sessions"))
+                                antMatcher(HttpMethod.POST, "/shopping-carts/tickets"))
                         .hasRole("USER")
                         .requestMatchers(
-                                antMatcher(HttpMethod.DELETE, "/shopping-carts/tickets/{ticketId}"))
+                                antMatcher(HttpMethod.DELETE, "/shopping-carts/tickets/{id}"))
                         .hasRole("USER")
                         .anyRequest().denyAll())
                 .formLogin(form -> form

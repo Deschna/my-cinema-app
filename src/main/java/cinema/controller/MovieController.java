@@ -10,11 +10,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import javax.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,14 +36,15 @@ public class MovieController {
     }
 
     @PostMapping
-    @Operation(summary = "Add a movie (ADMIN)")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "(ADMIN) Create a movie")
     public MovieResponseDto add(@RequestBody @Valid MovieRequestDto requestDto) {
         Movie movie = movieService.add(movieRequestDtoMapper.mapToModel(requestDto));
         return movieResponseDtoMapper.mapToDto(movie);
     }
 
     @GetMapping
-    @Operation(summary = "List movies (USER / ADMIN)")
+    @Operation(summary = "(USER / ADMIN) List movies")
     public List<MovieResponseDto> getAll() {
         return movieService.getAll()
                 .stream()

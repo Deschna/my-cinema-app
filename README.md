@@ -3,24 +3,25 @@
 Welcome to My Cinema App! This project is an imitation of a cinema application.
 This project is intended for local demonstration only.
 <br>With this app, you can easily manage various movie-related tasks as a user or administrator using the following endpoints:
-- `POST: /register` - for all users, to register a new account with the USER role (requires a CSRF token)
-- `GET: /csrf` - for all users, to get a CSRF token for the current session
-- `GET: /me` - for authenticated users, to get their account details and roles
-- `GET: /cinema-halls`  - for USER and ADMIN, to get all available cinema halls
-- `POST: /cinema-halls` - for ADMIN, to create a cinema hall
-- `GET: /movies` - for USER and ADMIN, to get all available movies
-- `POST: /movies` - for ADMIN, to create a movie
-- `GET: /movie-sessions` - for ADMIN, to list all movie sessions
-- `GET: /movie-sessions/available` - for USER and ADMIN, to find sessions available for purchase
+- `POST /register` - for anyone, to register an account with the USER role
+- `GET /csrf` - for anyone, to get a CSRF token for the current session
+- `GET /me` - for authenticated users, to view their account details and roles
+- `GET /cinema-halls` - for USER and ADMIN, to list cinema halls
+- `POST /cinema-halls` - for ADMIN, to create a cinema hall
+- `GET /movies` - for USER and ADMIN, to list movies
+- `POST /movies` - for ADMIN, to create a movie
+- `GET /movie-sessions` - for ADMIN, to list all movie sessions
+- `GET /movie-sessions/available` - for USER and ADMIN, to find sessions with tickets for sale
   by movie and date (today by default)
-- `POST: /movie-sessions` - for ADMIN, to create a movie session based on the movie, the cinema hall and the showtime
-- `PUT,DELETE: /movie-sessions/{id}` - for ADMIN, to update or delete a movie session by its ID
-- `POST: /shopping-carts/movie-sessions` - for USER, to add a ticket for a movie session to the user's cart
-- `DELETE: /shopping-carts/tickets/{ticketId}` - for USER, to remove a ticket from the user's cart
-- `GET: /shopping-carts/by-user` - for USER, to get tickets in the user's shopping cart
-- `POST: /orders/complete` - for USER, to buy tickets in the shopping cart
-- `GET: /orders` - for USER, to get order history by user
-- `GET: /users/by-email` - for ADMIN, to find a user by email
+- `POST /movie-sessions` - for ADMIN, to schedule a movie session
+- `PUT /movie-sessions/{id}` - for ADMIN, to update a movie session
+- `DELETE /movie-sessions/{id}` - for ADMIN, to delete a movie session
+- `POST /shopping-carts/tickets` - for USER, to add a ticket for a movie session to the user's cart
+- `DELETE /shopping-carts/tickets/{id}` - for USER, to remove a ticket from the user's cart
+- `GET /shopping-carts/by-user` - for USER, to view their shopping cart
+- `POST /orders/complete` - for USER, to place an order from their shopping cart
+- `GET /orders` - for USER, to view their order history
+- `GET /users/by-email` - for ADMIN, to find a user by email
 
 REST controller request and response bodies use JSON. MVC error bodies share
 a consistent format without exposing internal exception details.

@@ -10,11 +10,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,23 +36,24 @@ public class OrderController {
     }
 
     @PostMapping("/complete")
-    @Operation(summary = "Place an order from my cart (USER)")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "(USER) Place an order from my cart")
     public OrderResponseDto completeOrder(@Parameter(hidden = true) Authentication auth) {
-        String email = auth.getName();
-        User user = userService.findByEmail(email).orElseThrow(
-                () -> new RuntimeException("User with email " + email + " not found"));
-        return orderResponseDtoMapper.mapToDto(orderService.completeOrder(user));
+        return orderResponseDtoMapper.mapToDto(
+                orderService.completeOrder(getAuthenticatedUser(auth)));
     }
 
     @GetMapping
-    @Operation(summary = "View my order history (USER)")
+    @Operation(summary = "(USER) View my order history")
     public List<OrderResponseDto> getOrderHistory(@Parameter(hidden = true) Authentication auth) {
-        String email = auth.getName();
-        User user = userService.findByEmail(email).orElseThrow(
-                () -> new RuntimeException("User with email " + email + " not found"));
-        return orderService.getOrdersHistory(user)
+        return orderService.getOrdersHistory(getAuthenticatedUser(auth))
                 .stream()
                 .map(orderResponseDtoMapper::mapToDto)
                 .toList();
+    }
+
+    private User getAuthenticatedUser(Authentication auth) {
+        return userService.findByEmail(auth.getName()).orElseThrow(
+                () -> new IllegalStateException("Authenticated user not found"));
     }
 }

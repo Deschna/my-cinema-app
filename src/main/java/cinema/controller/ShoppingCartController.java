@@ -1,6 +1,7 @@
 package cinema.controller;
 
 import cinema.controller.mapper.ResponseDtoMapper;
+import cinema.dto.request.TicketRequestDto;
 import cinema.dto.response.ShoppingCartResponseDto;
 import cinema.dto.response.TicketResponseDto;
 import cinema.model.ShoppingCart;
@@ -10,19 +11,20 @@ import cinema.service.ShoppingCartService;
 import cinema.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import javax.validation.Valid;
 import javax.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -49,42 +51,37 @@ public class ShoppingCartController {
         this.ticketResponseDtoMapper = ticketResponseDtoMapper;
     }
 
-    @PostMapping("/movie-sessions")
+    @PostMapping("/tickets")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Add a ticket to my cart (USER)",
+    @Operation(summary = "(USER) Add a ticket to my cart",
             description = "Each successful request creates a separate ticket.")
     public TicketResponseDto addToCart(
             @Parameter(hidden = true) Authentication auth,
-            @RequestParam @Positive
-            @Parameter(description = "Movie session ID from "
-                    + "GET /movie-sessions/available", example = "1")
-            Long movieSessionId) {
+            @RequestBody @Valid TicketRequestDto requestDto) {
         User user = getAuthenticatedUser(auth);
-        Ticket ticket = shoppingCartService.addTicket(movieSessionId, user);
+        Ticket ticket = shoppingCartService.addTicket(requestDto.getMovieSessionId(), user);
         return ticketResponseDtoMapper.mapToDto(ticket);
     }
 
-    @DeleteMapping("/tickets/{ticketId}")
+    @DeleteMapping("/tickets/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Remove a ticket from my cart (USER)")
+    @Operation(summary = "(USER) Remove a ticket from my cart")
     public void removeTicket(
             @Parameter(hidden = true) Authentication auth,
             @PathVariable @Positive
-            @Parameter(description = "Ticket ID from my cart", example = "1")
-            Long ticketId) {
-        shoppingCartService.removeTicket(ticketId, getAuthenticatedUser(auth));
+            @Parameter(example = "1", schema = @Schema(minimum = "1")) Long id) {
+        shoppingCartService.removeTicket(id, getAuthenticatedUser(auth));
     }
 
     @GetMapping("/by-user")
-    @Operation(summary = "View my cart (USER)")
-    public ShoppingCartResponseDto getByUser(@Parameter(hidden = true) Authentication auth) {
+    @Operation(summary = "(USER) View my cart")
+    public ShoppingCartResponseDto getCart(@Parameter(hidden = true) Authentication auth) {
         return shoppingCartResponseDtoMapper.mapToDto(
                 shoppingCartService.getByUser(getAuthenticatedUser(auth)));
     }
 
     private User getAuthenticatedUser(Authentication auth) {
-        UserDetails details = (UserDetails) auth.getPrincipal();
-        return userService.findByEmail(details.getUsername()).orElseThrow(
+        return userService.findByEmail(auth.getName()).orElseThrow(
                 () -> new IllegalStateException("Authenticated user not found"));
     }
 }
