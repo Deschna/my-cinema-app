@@ -36,18 +36,19 @@ public class SecurityConfig {
         http.authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 antMatcher(HttpMethod.GET, "/swagger-ui.html"),
-                                antMatcher(HttpMethod.GET, "/swagger-ui/**"),
-                                antMatcher(HttpMethod.GET, "/v3/api-docs/**"),
-                                antMatcher(HttpMethod.GET, "/ui/css/**"),
-                                antMatcher(HttpMethod.GET, "/csrf"),
-                                antMatcher(HttpMethod.GET, "/logout"),
                                 antMatcher(HttpMethod.HEAD, "/swagger-ui.html"),
+                                antMatcher(HttpMethod.GET, "/swagger-ui/**"),
                                 antMatcher(HttpMethod.HEAD, "/swagger-ui/**"),
+                                antMatcher(HttpMethod.GET, "/v3/api-docs/**"),
                                 antMatcher(HttpMethod.HEAD, "/v3/api-docs/**"),
+                                antMatcher(HttpMethod.GET, "/ui/css/**"),
                                 antMatcher(HttpMethod.HEAD, "/ui/css/**"),
+                                antMatcher(HttpMethod.GET, "/csrf"),
                                 antMatcher(HttpMethod.HEAD, "/csrf"),
-                                antMatcher(HttpMethod.HEAD, "/logout")).permitAll()
-                        .requestMatchers(antMatcher(HttpMethod.POST, "/register")).permitAll()
+                                antMatcher(HttpMethod.GET, "/logout"),
+                                antMatcher(HttpMethod.HEAD, "/logout"),
+                                antMatcher(HttpMethod.POST, "/register"))
+                        .permitAll()
                         .requestMatchers(
                                 antMatcher(HttpMethod.GET, "/"),
                                 antMatcher(HttpMethod.HEAD, "/"),
@@ -56,12 +57,10 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers(
                                 antMatcher(HttpMethod.GET, "/movies"),
-                                antMatcher(HttpMethod.GET, "/cinema-halls"),
-                                antMatcher(HttpMethod.GET, "/movie-sessions/available"))
-                        .hasAnyRole("ADMIN", "USER")
-                        .requestMatchers(
                                 antMatcher(HttpMethod.HEAD, "/movies"),
+                                antMatcher(HttpMethod.GET, "/cinema-halls"),
                                 antMatcher(HttpMethod.HEAD, "/cinema-halls"),
+                                antMatcher(HttpMethod.GET, "/movie-sessions/available"),
                                 antMatcher(HttpMethod.HEAD, "/movie-sessions/available"))
                         .hasAnyRole("ADMIN", "USER")
                         .requestMatchers(
@@ -69,30 +68,19 @@ public class SecurityConfig {
                                 antMatcher(HttpMethod.HEAD, "/movie-sessions"),
                                 antMatcher(HttpMethod.POST, "/movies"),
                                 antMatcher(HttpMethod.POST, "/cinema-halls"),
-                                antMatcher(HttpMethod.POST, "/movie-sessions"))
-                        .hasRole("ADMIN")
-                        .requestMatchers(antMatcher(HttpMethod.PUT, "/movie-sessions/{id}"))
-                        .hasRole("ADMIN")
-                        .requestMatchers(antMatcher(HttpMethod.DELETE, "/movie-sessions/{id}"))
-                        .hasRole("ADMIN")
-                        .requestMatchers(antMatcher(HttpMethod.GET, "/users/by-email"))
-                        .hasRole("ADMIN")
-                        .requestMatchers(antMatcher(HttpMethod.HEAD, "/users/by-email"))
+                                antMatcher(HttpMethod.POST, "/movie-sessions"),
+                                antMatcher(HttpMethod.PUT, "/movie-sessions/{id}"),
+                                antMatcher(HttpMethod.DELETE, "/movie-sessions/{id}"),
+                                antMatcher(HttpMethod.GET, "/users/by-email"),
+                                antMatcher(HttpMethod.HEAD, "/users/by-email"))
                         .hasRole("ADMIN")
                         .requestMatchers(
                                 antMatcher(HttpMethod.GET, "/orders"),
-                                antMatcher(HttpMethod.GET, "/shopping-carts/by-user"))
-                        .hasRole("USER")
-                        .requestMatchers(
                                 antMatcher(HttpMethod.HEAD, "/orders"),
-                                antMatcher(HttpMethod.HEAD, "/shopping-carts/by-user"))
-                        .hasRole("USER")
-                        .requestMatchers(antMatcher(HttpMethod.POST, "/orders/complete"))
-                        .hasRole("USER")
-                        .requestMatchers(
-                                antMatcher(HttpMethod.POST, "/shopping-carts/tickets"))
-                        .hasRole("USER")
-                        .requestMatchers(
+                                antMatcher(HttpMethod.GET, "/shopping-carts/by-user"),
+                                antMatcher(HttpMethod.HEAD, "/shopping-carts/by-user"),
+                                antMatcher(HttpMethod.POST, "/orders/complete"),
+                                antMatcher(HttpMethod.POST, "/shopping-carts/tickets"),
                                 antMatcher(HttpMethod.DELETE, "/shopping-carts/tickets/{id}"))
                         .hasRole("USER")
                         .anyRequest().denyAll())
